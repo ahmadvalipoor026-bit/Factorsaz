@@ -459,7 +459,32 @@
       color: #1e3a8a;
       line-height: 1.6;
     }
-  </style>
+  
+    /* Argh Asa: monochrome accounting invoice inspired by supplied reference */
+    #invoice-paper.seller-asa{width:760px;min-width:760px;box-sizing:border-box;padding:0;border:1.5px solid #222;color:#111;font-family:Tahoma,Arial,sans-serif;background:#fff}
+    #invoice-paper.seller-asa .inv-header{min-height:78px;box-sizing:border-box;margin:0;padding:10px 14px;border:0;border-bottom:1.5px solid #222;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px}
+    #invoice-paper.seller-asa .inv-title-box{grid-column:2;grid-row:1;text-align:center}
+    #invoice-paper.seller-asa .inv-title-box h2{color:#111;font-size:25px}
+    #invoice-paper.seller-asa .inv-title-box p{color:#111;font-size:12px}
+    #invoice-paper.seller-asa .inv-meta{grid-column:1;grid-row:1;text-align:right;background:#fff;border:0;border-radius:0;padding:0;font-size:12px;line-height:2.1}
+    #invoice-paper.seller-asa .inv-parties{display:block;margin:0;border-bottom:1px solid #222}
+    #invoice-paper.seller-asa .party-box{border:0;border-radius:0;background:#fff;padding:6px 10px;font-size:12px;line-height:1.8}
+    #invoice-paper.seller-asa .party-box strong{display:block;margin:-6px -10px 5px;padding:4px 10px;text-align:center;color:#111;background:#d6d3d1;border:0;border-bottom:1px solid #222}
+    #invoice-paper.seller-asa .party-box+.party-box{border-top:1px solid #222}
+    #invoice-paper.seller-asa table.inv-table{margin:0;font-size:12px;table-layout:fixed;border-collapse:collapse}
+    #invoice-paper.seller-asa table.inv-table th{color:#111;background:#d6d3d1;border:1px solid #222;padding:7px 4px;font-weight:700}
+    #invoice-paper.seller-asa table.inv-table td{color:#111;background:#fff;border:1px solid #222;padding:4px;height:34px;box-sizing:border-box}
+    #invoice-paper.seller-asa table.inv-table tr:nth-child(even){background:#fff}
+    #invoice-paper.seller-asa table.inv-table td.desc-cell{font-weight:400}
+    #invoice-paper.seller-asa .inv-footer-grid{display:flex;flex-direction:column;gap:0;margin:0}
+    #invoice-paper.seller-asa .totals-box{width:100%;border:0;border-top:1px solid #222;border-radius:0}
+    #invoice-paper.seller-asa .tot-line{min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px}
+    #invoice-paper.seller-asa .tot-line:last-child{background:#fff!important;color:#111!important}
+    #invoice-paper.seller-asa .stamp-area{width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-top:1px solid #222;text-align:center;color:#111}
+    #invoice-paper.seller-asa .stamp-area p{color:#111}
+    #invoice-paper.seller-asa .stamp-area img{max-width:150px;max-height:65px;object-fit:contain}
+    #invoice-paper.seller-asa #p-proformaValidity{color:#111!important}
+</style>
 </head>
 <body>
 
@@ -1151,8 +1176,9 @@
     const documentType = document.getElementById('documentType').value;
     const includeStamp = document.getElementById('includeStamp').checked;
     const invoicePaper = document.getElementById('invoice-paper');
-    invoicePaper.classList.remove('seller-ava');
+    invoicePaper.classList.remove('seller-ava', 'seller-asa');
     if (key === 'ava_electric') invoicePaper.classList.add('seller-ava');
+    if (key === 'bargh_asa') invoicePaper.classList.add('seller-asa');
     const isProforma = documentType === 'proforma';
 
     document.getElementById('p-documentTitle').textContent = isProforma
@@ -1195,6 +1221,15 @@
       `;
       tbody.appendChild(tr);
     });
+
+    if (key === 'bargh_asa') {
+      const targetRows = Math.max(15, tbody.children.length);
+      for (let i = tbody.children.length; i < targetRows; i++) {
+        const blank = document.createElement('tr');
+        blank.innerHTML = '<td>' + (i + 1) + '</td><td class="desc-cell"></td><td></td><td></td><td></td>';
+        tbody.appendChild(blank);
+      }
+    }
 
     const discount = parseCleanNumber(document.getElementById('discountInput').value);
     const grandTotal = Math.max(0, subTotal - discount);
