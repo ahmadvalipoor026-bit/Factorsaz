@@ -486,6 +486,29 @@
     #invoice-paper.seller-asa .stamp-area p{color:#111}
     #invoice-paper.seller-asa .stamp-area img{max-width:150px;max-height:65px;object-fit:contain}
     #invoice-paper.seller-asa #p-proformaValidity{color:#111!important}
+
+    /* Manual seller: rounded monochrome invoice inspired by supplied reference; no stamp area */
+    #invoice-paper.seller-manual{width:760px;min-width:760px;box-sizing:border-box;padding:12px;border:0;border-radius:20px;color:#111;background:#fff;font-family:Tahoma,Arial,sans-serif}
+    #invoice-paper.seller-manual .inv-header{min-height:76px;margin:0 0 8px;padding:8px 12px;border:3px solid #111;border-radius:15px;display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;gap:8px}
+    #invoice-paper.seller-manual .inv-title-box{text-align:center}
+    #invoice-paper.seller-manual .inv-title-box h2{color:#111;font-size:27px;font-weight:900}
+    #invoice-paper.seller-manual .inv-title-box p{display:none}
+    #invoice-paper.seller-manual .inv-meta{background:transparent;border:0;border-radius:0;padding:0;text-align:right;font-size:12px;line-height:2}
+    #invoice-paper.seller-manual .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+    #invoice-paper.seller-manual .party-box{border:2px solid #111;border-radius:12px;background:#fff;padding:6px 9px;font-size:11px;line-height:1.6}
+    #invoice-paper.seller-manual .party-box strong{color:#111;border:0;border-bottom:1px dotted #777;padding-bottom:3px;margin-bottom:3px}
+    #invoice-paper.seller-manual table.inv-table{margin:0;border-collapse:separate;border-spacing:0;border:3px solid #111;border-radius:15px;overflow:hidden;table-layout:fixed;font-size:12px}
+    #invoice-paper.seller-manual table.inv-table th{background:#fff;color:#111;border:1px solid #111;padding:8px 4px;font-weight:800}
+    #invoice-paper.seller-manual table.inv-table td{background:#fff;color:#111;border:1px solid #111;padding:4px;height:53px;box-sizing:border-box}
+    #invoice-paper.seller-manual table.inv-table tr:nth-child(even){background:#fff}
+    #invoice-paper.seller-manual table.inv-table td.desc-cell{text-align:right;font-weight:500}
+    #invoice-paper.seller-manual .inv-footer-grid{display:block;margin:0}
+    #invoice-paper.seller-manual .stamp-area{display:none!important}
+    #invoice-paper.seller-manual .totals-box{width:100%;box-sizing:border-box;border:3px solid #111;border-top:0;border-radius:0 0 15px 15px;overflow:hidden}
+    #invoice-paper.seller-manual .tot-line{min-height:32px;padding:7px 10px;border-bottom:1px dotted #555;background:#fff;color:#111;font-size:12px}
+    #invoice-paper.seller-manual .tot-line:last-child{background:#fff!important;color:#111!important;font-weight:800}
+    #invoice-paper.seller-manual .tot-line span:last-child{font-weight:800;text-align:right;direction:rtl}
+    #invoice-paper.seller-manual #p-proformaValidity{color:#111!important}
 </style>
 </head>
 <body>
@@ -1178,9 +1201,10 @@
     const documentType = document.getElementById('documentType').value;
     const includeStamp = document.getElementById('includeStamp').checked;
     const invoicePaper = document.getElementById('invoice-paper');
-    invoicePaper.classList.remove('seller-ava', 'seller-asa');
+    invoicePaper.classList.remove('seller-ava', 'seller-asa', 'seller-manual');
     if (key === 'ava_electric') invoicePaper.classList.add('seller-ava');
     if (key === 'bargh_asa') invoicePaper.classList.add('seller-asa');
+    if (key === 'manual') invoicePaper.classList.add('seller-manual');
     const isProforma = documentType === 'proforma';
 
     document.getElementById('p-documentTitle').textContent = isProforma
@@ -1190,7 +1214,7 @@
       ? 'شماره پیش‌فاکتور:'
       : 'شماره فاکتور:';
     document.getElementById('p-proformaValidity').style.display = isProforma ? 'block' : 'none';
-    document.getElementById('p-stampArea').style.display = includeStamp ? '' : 'none';
+    document.getElementById('p-stampArea').style.display = key === 'manual' ? 'none' : (includeStamp ? '' : 'none');
     document.getElementById('p-headerSeller').textContent = seller;
     document.getElementById('p-seller').textContent = seller;
     document.getElementById('p-sellerPhone').textContent = sellerPhone;
