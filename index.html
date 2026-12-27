@@ -511,6 +511,24 @@
     #invoice-paper.seller-manual .tot-line:last-child{background:#fff!important;color:#111!important;font-weight:800}
     #invoice-paper.seller-manual .tot-line span:last-child{font-weight:800;text-align:right;direction:rtl}
     #invoice-paper.seller-manual #p-proformaValidity{color:#111!important}
+
+    /* Keep the manual invoice close to the supplied handwritten accounting form */
+    #invoice-paper.seller-manual{padding:10px;border:3px solid #111;border-radius:20px}
+    #invoice-paper.seller-manual .inv-header{min-height:82px;margin:0 0 8px;padding:8px 12px;border:0;border-bottom:3px solid #111;border-radius:0;grid-template-columns:1fr 1.5fr 1fr}
+    #invoice-paper.seller-manual .inv-title-box h2{text-align:center;font-size:28px;font-weight:900}
+    #invoice-paper.seller-manual .inv-meta{text-align:center;line-height:2.2}
+    #invoice-paper.seller-manual .inv-parties{display:block;margin:0 0 8px;border:3px solid #111;border-radius:14px;overflow:hidden}
+    #invoice-paper.seller-manual .party-box{border:0;border-radius:0;padding:7px 10px;text-align:center;font-size:12px;line-height:1.8}
+    #invoice-paper.seller-manual .party-box strong{text-align:center;border-bottom:1px dotted #555}
+    #invoice-paper.seller-manual .party-box+.party-box{border-top:2px solid #111}
+    #invoice-paper.seller-manual table.inv-table{border:3px solid #111;border-radius:14px;text-align:center}
+    #invoice-paper.seller-manual table.inv-table th{text-align:center;vertical-align:middle;padding:9px 4px;font-size:12px}
+    #invoice-paper.seller-manual table.inv-table td{text-align:center;vertical-align:middle;height:55px;padding:5px 4px;font-size:12px}
+    #invoice-paper.seller-manual table.inv-table td.desc-cell{text-align:center}
+    #invoice-paper.seller-manual .totals-box{border:3px solid #111;border-radius:14px;margin-top:8px}
+    #invoice-paper.seller-manual .tot-line{display:flex;align-items:center;justify-content:space-between;min-height:38px;text-align:center}
+    #invoice-paper.seller-manual .tot-line span{flex:1;text-align:center}
+    #invoice-paper.seller-manual .tot-line span:last-child{text-align:center;direction:rtl}
 </style>
 </head>
 <body>
@@ -1250,13 +1268,12 @@
       tbody.appendChild(tr);
     });
 
-    if (key === 'bargh_asa') {
-      const targetRows = Math.max(15, tbody.children.length);
-      for (let i = tbody.children.length; i < targetRows; i++) {
-        const blank = document.createElement('tr');
-        blank.innerHTML = '<td>' + (i + 1) + '</td><td class="desc-cell"></td><td></td><td></td><td></td>';
-        tbody.appendChild(blank);
-      }
+    const minimumRows = key === 'ava_electric' ? 5 : 10;
+    const targetRows = Math.max(minimumRows, tbody.children.length);
+    for (let i = tbody.children.length; i < targetRows; i++) {
+      const blank = document.createElement('tr');
+      blank.innerHTML = '<td>' + (i + 1) + '</td><td class="desc-cell"></td><td></td><td></td><td></td>';
+      tbody.appendChild(blank);
     }
 
     const discount = parseCleanNumber(document.getElementById('discountInput').value);
