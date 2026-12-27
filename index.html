@@ -459,17 +459,6 @@
       color: #1e3a8a;
       line-height: 1.6;
     }
-    /* Handwriting affects entered item values only, not the invoice labels or layout. */
-    #invoice-paper.mode-handwritten .inv-table tbody td {
-      color:#1554a5 !important;
-      font-family:"Aref Ruqaa","B Nazanin","Segoe Print",cursive !important;
-      font-weight:700;
-    }
-    #invoice-paper.mode-handwritten .inv-table tbody td strong {
-      color:#1554a5 !important;
-      font-family:inherit !important;
-    }
-
     /* Four formal accounting invoice templates */
     #invoice-paper.template-classic {
       border:2px solid #111827;
@@ -602,26 +591,6 @@
       background:#eef2f6;
       color:#17212b;
     }
-    #invoice-paper.mode-blank #p-invNum,
-    #invoice-paper.mode-blank #p-date,
-    #invoice-paper.mode-blank #p-buyer,
-    #invoice-paper.mode-blank #p-phone,
-    #invoice-paper.mode-blank #p-subTotal,
-    #invoice-paper.mode-blank #p-discount,
-    #invoice-paper.mode-blank #p-grandTotal,
-    #invoice-paper.mode-blank #p-grandTotalWords { color:transparent !important; }
-    #invoice-paper.mode-blank #p-invNum,
-    #invoice-paper.mode-blank #p-date,
-    #invoice-paper.mode-blank #p-buyer,
-    #invoice-paper.mode-blank #p-phone,
-    #invoice-paper.mode-blank #p-subTotal,
-    #invoice-paper.mode-blank #p-grandTotal,
-    #invoice-paper.mode-blank #p-grandTotalWords {
-      display:inline-block; min-width:90px; border-bottom:1px dotted #64748b;
-    }
-    #invoice-paper.mode-blank .inv-table td { height:34px; }
-    #invoice-paper.mode-blank .blank-entry-row td { height:34px; }
-    #invoice-paper.mode-blank #p-discountRow { display:none !important; }
   </style>
 </head>
 <body>
@@ -656,16 +625,6 @@
         <option value="minimal">۴. رسمی ساده؛ کادرهای ظریف و مینیمال</option>
       </select>
       <small style="display:block;color:#64748b;margin-top:6px;line-height:1.7;">قالب هر فروشنده جداگانه ذخیره می‌شود.</small>
-    </div>
-
-    <div class="form-group">
-      <label for="invoiceWritingMode">نحوه درج اطلاعات روی فاکتور</label>
-      <select id="invoiceWritingMode" onchange="saveInvoiceWritingMode()">
-        <option value="typed">تایپی؛ فونت رسمی مشکی</option>
-        <option value="handwritten">دستنویس؛ شبیه خودکار آبی</option>
-        <option value="blank">فرم خام؛ تکمیل دستی پس از چاپ</option>
-      </select>
-      <small style="display:block;color:#64748b;margin-top:6px;line-height:1.7;">این تنظیم برای هر فروشنده جداگانه ذخیره می‌شود.</small>
     </div>
 
     <div class="row-2">
@@ -922,10 +881,6 @@
     }
   };
 
-  function getInvoiceWritingModeKey() {
-    return 'invoice_writing_mode_v1_' + (document.getElementById('sellerSelect')?.value || 'bargh_asa');
-  }
-
   function getInvoiceTemplateKey() {
     return 'invoice_template_v1_' + (document.getElementById('sellerSelect')?.value || 'bargh_asa');
   }
@@ -938,17 +893,6 @@
     let template = 'classic';
     try { template = localStorage.getItem('invoice_template_v1_' + sellerKey) || 'classic'; } catch (e) {}
     document.getElementById('invoiceTemplate').value = ['classic','ledger','blue','minimal'].includes(template) ? template : 'classic';
-  }
-
-  function saveInvoiceWritingMode() {
-    const mode = document.getElementById('invoiceWritingMode').value;
-    try { localStorage.setItem(getInvoiceWritingModeKey(), mode); } catch (e) {}
-  }
-
-  function loadInvoiceWritingMode(sellerKey) {
-    let mode = 'typed';
-    try { mode = localStorage.getItem('invoice_writing_mode_v1_' + sellerKey) || 'typed'; } catch (e) {}
-    document.getElementById('invoiceWritingMode').value = ['typed','handwritten','blank'].includes(mode) ? mode : 'typed';
   }
 
   function getManualSeller() {
@@ -1044,7 +988,6 @@
       phoneInput.value = seller.phone;
     }
     document.getElementById('headerSubtitle').textContent = nameInput.value || 'فروشنده';
-    loadInvoiceWritingMode(key);
     loadInvoiceTemplate(key);
     try { localStorage.setItem('selected_seller_key', key); } catch (e) {}
   }
@@ -1365,11 +1308,10 @@
 
     const documentType = document.getElementById('documentType').value;
     const includeStamp = document.getElementById('includeStamp').checked;
-    const invoiceWritingMode = document.getElementById('invoiceWritingMode').value || 'typed';
     const invoiceTemplate = document.getElementById('invoiceTemplate').value || 'classic';
     const invoicePaper = document.getElementById('invoice-paper');
-    invoicePaper.classList.remove('mode-typed','mode-handwritten','mode-blank','template-classic','template-ledger','template-blue','template-minimal');
-    invoicePaper.classList.add('mode-' + invoiceWritingMode, 'template-' + invoiceTemplate);
+    invoicePaper.classList.remove('template-classic','template-ledger','template-blue','template-minimal');
+    invoicePaper.classList.add('template-' + invoiceTemplate);
     const isProforma = documentType === 'proforma';
 
     document.getElementById('p-documentTitle').textContent = isProforma
@@ -1402,27 +1344,16 @@
       const total = qty * price;
       subTotal += total;
 
-      if (invoiceWritingMode !== 'blank') {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td class="desc-cell">${escapeHistoryText(desc)}</td>
-          <td>${qty || 0} ${escapeHistoryText(box.querySelector('.item-unit').value || 'عدد')}</td>
-          <td>${formatComma(price)}</td>
-          <td><strong>${formatComma(total)}</strong></td>
-        `;
-        tbody.appendChild(tr);
-      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td class="desc-cell">${escapeHistoryText(desc)}</td>
+        <td>${qty || 0} ${escapeHistoryText(box.querySelector('.item-unit').value || 'عدد')}</td>
+        <td>${formatComma(price)}</td>
+        <td><strong>${formatComma(total)}</strong></td>
+      `;
+      tbody.appendChild(tr);
     });
-
-    if (invoiceWritingMode === 'blank') {
-      for (let i = 0; i < 10; i++) {
-        const tr = document.createElement('tr');
-        tr.className = 'blank-entry-row';
-        tr.innerHTML = '<td>' + (i + 1) + '</td><td>&nbsp;</td><td></td><td></td><td></td>';
-        tbody.appendChild(tr);
-      }
-    }
 
     const discount = parseCleanNumber(document.getElementById('discountInput').value);
     const grandTotal = Math.max(0, subTotal - discount);
@@ -1434,7 +1365,7 @@
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    await saveInvoiceToHistory({sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, invoiceWritingMode, invoiceTemplate, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    await saveInvoiceToHistory({sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, invoiceTemplate, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
@@ -1566,8 +1497,6 @@
     }
     document.getElementById('documentType').value = x.documentType || 'invoice';
     document.getElementById('includeStamp').checked = x.includeStamp !== false;
-    document.getElementById('invoiceWritingMode').value = x.invoiceWritingMode || 'typed';
-    saveInvoiceWritingMode();
     document.getElementById('invoiceTemplate').value = x.invoiceTemplate || 'classic';
     saveInvoiceTemplate();
     document.getElementById('issueDate').value = x.date;
