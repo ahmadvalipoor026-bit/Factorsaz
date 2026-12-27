@@ -490,10 +490,10 @@
     #invoice-paper.seller-asa table.inv-table td.desc-cell{font-weight:400;text-align:right;direction:rtl}
     #invoice-paper.seller-asa .inv-footer-grid{display:flex;flex-direction:column;gap:0;margin:0}
     #invoice-paper.seller-asa .totals-box{width:100%;border:0;border-top:1px solid #222;border-radius:0}
-    #invoice-paper.seller-asa .tot-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;direction:rtl;column-gap:12px;min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px;text-align:right!important;box-sizing:border-box;width:100%}
-    #invoice-paper.seller-asa .tot-line>span:first-child{min-width:0;text-align:right!important;white-space:normal;direction:rtl}
-    #invoice-paper.seller-asa .tot-line>span:last-child{display:block;min-width:0;max-width:100%;justify-self:stretch;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;overflow-wrap:break-word;word-break:normal;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
-    #invoice-paper.seller-asa #p-grandTotalWords{display:block!important;max-width:100%!important;min-width:0;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;line-height:2;word-spacing:normal;overflow-wrap:break-word;word-break:normal}
+    #invoice-paper.seller-asa .tot-line{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;direction:rtl!important;gap:8px;min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px;text-align:right!important;box-sizing:border-box;width:100%}
+    #invoice-paper.seller-asa .tot-line>span:first-child{flex:0 0 auto;min-width:0;text-align:right!important;white-space:normal;direction:rtl}
+    #invoice-paper.seller-asa .tot-line>span:last-child{display:inline-block;flex:0 1 auto;min-width:0;max-width:100%;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;overflow-wrap:break-word;word-break:normal;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
+    #invoice-paper.seller-asa #p-grandTotalWords{display:inline-block!important;flex:0 1 auto;max-width:100%!important;min-width:0;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;line-height:2;word-spacing:normal;overflow-wrap:break-word;word-break:normal}
     #invoice-paper.seller-asa .tot-line:last-child{background:#fff!important;color:#111!important}
     #invoice-paper.seller-asa .stamp-area{width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-top:1px solid #222;text-align:center;color:#111}
     #invoice-paper.seller-asa .stamp-area p{color:#111}
@@ -1540,7 +1540,7 @@
             exportFix.textContent = `
               #invoice-paper.seller-asa{position:relative!important;width:560px!important;min-width:560px!important;max-width:560px!important;box-sizing:border-box!important;border:0!important;padding:12px!important;direction:rtl!important}
               #invoice-paper.seller-asa::after{content:''!important;position:absolute!important;inset:12px!important;border:1.5px solid #222!important;pointer-events:none!important;z-index:20!important}
-              #invoice-paper.seller-asa .tot-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;direction:rtl!important;text-align:right!important;column-gap:12px!important}
+              #invoice-paper.seller-asa .tot-line{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;direction:rtl!important;text-align:right!important;gap:8px!important}
               #invoice-paper.seller-asa .tot-line>span:first-child,#invoice-paper.seller-asa .tot-line>span:last-child,#invoice-paper.seller-asa #p-grandTotalWords{text-align:right!important;direction:rtl!important;unicode-bidi:isolate!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
               #invoice-paper.seller-asa .tot-line bdi[dir='ltr']{direction:ltr!important;unicode-bidi:isolate!important}
               #invoice-paper.seller-asa .tot-line bdi[dir='rtl']{direction:rtl!important;unicode-bidi:isolate!important}
