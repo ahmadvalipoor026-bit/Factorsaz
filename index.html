@@ -492,13 +492,14 @@
     /* Manual seller: rounded monochrome invoice inspired by supplied reference; no stamp area */
     #invoice-paper.seller-manual{width:760px;min-width:760px;box-sizing:border-box;padding:12px;border:0;border-radius:20px;color:#111;background:#fff;font-family:Tahoma,Arial,sans-serif}
     #invoice-paper.seller-manual .inv-header{min-height:76px;margin:0 0 8px;padding:8px 12px;border:3px solid #111;border-radius:15px;display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;gap:8px}
-    #invoice-paper.seller-manual .inv-title-box{text-align:center}
-    #invoice-paper.seller-manual .inv-title-box h2{color:#111;font-size:27px;font-weight:900}
+    #invoice-paper.seller-manual .inv-title-box{grid-column:2;grid-row:1;text-align:center;justify-self:center;width:100%}
+    #invoice-paper.seller-manual .inv-title-box h2{color:#111;font-size:27px;font-weight:900;text-align:center}
     #invoice-paper.seller-manual .inv-title-box p{display:none}
-    #invoice-paper.seller-manual .inv-meta{background:transparent;border:0;border-radius:0;padding:0;text-align:right;font-size:12px;line-height:2}
+    #invoice-paper.seller-manual .inv-meta{grid-column:3;grid-row:1;justify-self:stretch;background:transparent;border:0;border-radius:0;padding:0;text-align:left!important;direction:rtl;font-size:12px;line-height:2}
+    #invoice-paper.seller-manual .inv-meta>div{text-align:left!important}
     #invoice-paper.seller-manual .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
-    #invoice-paper.seller-manual .party-box{border:2px solid #111;border-radius:12px;background:#fff;padding:6px 9px;font-size:11px;line-height:1.6}
-    #invoice-paper.seller-manual .party-box strong{color:#111;border:0;border-bottom:1px dotted #777;padding-bottom:3px;margin-bottom:3px}
+    #invoice-paper.seller-manual .party-box{border:2px solid #111;border-radius:12px;background:#fff;padding:6px 9px;font-size:11px;line-height:1.6;text-align:right!important;direction:rtl}
+    #invoice-paper.seller-manual .party-box strong{display:block;color:#111;border:0;border-bottom:1px dotted #777;padding-bottom:3px;margin-bottom:3px;text-align:right!important}
     #invoice-paper.seller-manual table.inv-table{margin:0;border-collapse:separate;border-spacing:0;border:3px solid #111;border-radius:15px;overflow:hidden;table-layout:fixed;font-size:12px}
     #invoice-paper.seller-manual table.inv-table th{background:#fff;color:#111;border:1px solid #111;padding:8px 4px;font-weight:800}
     #invoice-paper.seller-manual table.inv-table td{background:#fff;color:#111;border:1px solid #111;padding:4px;height:53px;box-sizing:border-box}
@@ -530,9 +531,10 @@
     #invoice-paper.seller-manual table.inv-table td.desc-cell{text-align:center}
     #invoice-paper.seller-manual table.inv-table td.desc-cell{font-size:15px;font-weight:600;line-height:1.6}
     #invoice-paper.seller-manual .totals-box{border:3px solid #111;border-radius:14px;margin-top:8px}
-    #invoice-paper.seller-manual .tot-line{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:38px;text-align:left;direction:rtl}
-    #invoice-paper.seller-manual .tot-line span{flex:0 1 auto;text-align:left}
-    #invoice-paper.seller-manual .tot-line span:last-child{text-align:left;direction:rtl}
+    #invoice-paper.seller-manual .tot-line{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:38px;text-align:right!important;direction:rtl}
+    #invoice-paper.seller-manual .tot-line span{flex:1 1 50%;text-align:right!important;direction:rtl}
+    #invoice-paper.seller-manual .tot-line span:last-child{text-align:right!important;direction:rtl;unicode-bidi:plaintext}
+    #invoice-paper.seller-manual #p-grandTotalWords{text-align:right!important;direction:rtl;unicode-bidi:plaintext}
 </style>
 </head>
 <body>
