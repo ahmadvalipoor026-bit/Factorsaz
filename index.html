@@ -480,8 +480,25 @@
       <span>۱. مشخصات فاکتور و طرفین</span>
     </div>
 
+    <div class="row-2">
+      <div class="form-group">
+        <label for="documentType">نوع سند</label>
+        <select id="documentType">
+          <option value="invoice">فاکتور</option>
+          <option value="proforma">پیش‌فاکتور</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="includeStamp">نمایش مهر فروشنده</label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
+          <input type="checkbox" id="includeStamp" checked style="width:auto;">
+          مهر فروشنده در سند درج شود
+        </label>
+      </div>
+    </div>
+
     <div class="form-group">
-      <label>انتخاب فروشنده و مهر (کشویی)</label>
+      <label>انتخاب فروشنده</label>
       <select id="sellerSelect" onchange="onSellerChange()">
         <option value="bargh_asa">خدمات و فروش تأسیساتی برق آسا</option>
         <option value="ava_electric">الکتریکی آوا (روشنایی، صنعتی)</option>
@@ -578,11 +595,11 @@
       <div id="invoice-paper">
         <div class="inv-header">
           <div class="inv-title-box">
-            <h2>فاکتور فروش کالا و خدمات</h2>
+            <h2 id="p-documentTitle">فاکتور فروش کالا و خدمات</h2>
             <p id="p-headerSeller">خدمات و فروش تأسیساتی برق آسا</p>
           </div>
           <div class="inv-meta">
-            <div><strong>شماره فاکتور:</strong> <span id="p-invNum"></span></div>
+            <div><strong id="p-documentNumberLabel">شماره فاکتور:</strong> <span id="p-invNum"></span></div>
             <div><strong>تاریخ صدور:</strong> <span id="p-date"></span></div>
           </div>
         </div>
@@ -614,7 +631,7 @@
         </table>
 
         <div class="inv-footer-grid">
-          <div class="stamp-area">
+          <div class="stamp-area" id="p-stampArea">
             <p>مهر و امضای فروشنده</p>
             <img id="p-stampImg" src="" alt="مهر فروشنده" />
           </div>
@@ -638,6 +655,9 @@
             </div>
           </div>
         </div>
+        <p id="p-proformaValidity" style="display:none;margin:18px 0 0;text-align:center;font-size:0.85rem;font-weight:700;color:#334155;">
+          قیمت‌های این پیش‌فاکتور تا ۲۴ ساعت اعتبار دارند.
+        </p>
       </div>
     </div>
   </div>
@@ -937,6 +957,8 @@
     document.getElementById('buyerName').value = '';
     document.getElementById('buyerPhone').value = '';
     document.getElementById('discountInput').value = '';
+    document.getElementById('documentType').value = 'invoice';
+    document.getElementById('includeStamp').checked = true;
     const today = getTodayJalali();
     document.getElementById('issueDate').value = today;
     syncInvoiceNumber();
@@ -956,10 +978,22 @@
     const buyer = document.getElementById('buyerName').value.trim() || 'مشتری حضوری';
     const phone = document.getElementById('buyerPhone').value.trim() || '-';
 
+    const documentType = document.getElementById('documentType').value;
+    const includeStamp = document.getElementById('includeStamp').checked;
+    const isProforma = documentType === 'proforma';
+
+    document.getElementById('p-documentTitle').textContent = isProforma
+      ? 'پیش‌فاکتور فروش کالا و خدمات'
+      : 'فاکتور فروش کالا و خدمات';
+    document.getElementById('p-documentNumberLabel').textContent = isProforma
+      ? 'شماره پیش‌فاکتور:'
+      : 'شماره فاکتور:';
+    document.getElementById('p-proformaValidity').style.display = isProforma ? 'block' : 'none';
+    document.getElementById('p-stampArea').style.display = includeStamp ? '' : 'none';
     document.getElementById('p-headerSeller').textContent = seller;
     document.getElementById('p-seller').textContent = seller;
     document.getElementById('p-sellerPhone').textContent = sellerPhone;
-    document.getElementById('p-stampImg').src = sellerObj.stamp;
+    document.getElementById('p-stampImg').src = includeStamp ? sellerObj.stamp : '';
     document.getElementById('p-date').textContent = dateVal;
     document.getElementById('p-invNum').textContent = invNum;
     document.getElementById('p-buyer').textContent = buyer;
@@ -999,7 +1033,7 @@
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
@@ -1024,7 +1058,7 @@
   function escapeHistoryText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function deleteHistoryInvoice(encoded){const [sellerKey,invNum]=decodeURIComponent(encoded).split('|');if(!confirm('این فاکتور از تاریخچه حذف شود؟'))return;localStorage.setItem('invoice_history_v1',JSON.stringify(getInvoiceHistory().filter(x=>!(x.sellerKey===sellerKey&&x.invNum===invNum))));renderHistory();}
   function loadHistoryInvoice(index){const query=(document.getElementById('historySearch').value||'').trim().toLowerCase();const filtered=getInvoiceHistory().filter(x=>(x.seller||'').toLowerCase().includes(query)||(x.date||'').toLowerCase().includes(query));const x=filtered[index];if(!x)return;
-    document.getElementById('sellerSelect').value=x.sellerKey;onSellerChange();document.getElementById('issueDate').value=x.date;document.getElementById('invoiceNumber').value=x.invNum;document.getElementById('buyerName').value=x.buyer||'';document.getElementById('buyerPhone').value=x.phone==='-'?'':(x.phone||'');document.getElementById('discountInput').value=formatComma(x.discount||0);
+    document.getElementById('sellerSelect').value=x.sellerKey;onSellerChange();document.getElementById('documentType').value=x.documentType||'invoice';document.getElementById('includeStamp').checked=x.includeStamp!==false;document.getElementById('issueDate').value=x.date;document.getElementById('invoiceNumber').value=x.invNum;document.getElementById('buyerName').value=x.buyer||'';document.getElementById('buyerPhone').value=x.phone==='-'?'':(x.phone||'');document.getElementById('discountInput').value=formatComma(x.discount||0);
     document.getElementById('itemsContainer').innerHTML='';(x.items||[]).forEach(it=>addItem(it.desc,it.qty,it.price));if(!(x.items||[]).length)addItem();calculateAll();document.getElementById('historyModal').style.display='none';openPreview();
   }
 
