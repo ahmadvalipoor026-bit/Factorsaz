@@ -186,6 +186,12 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .item-desc-wrap{position:relative}
+    .item-desc-suggestions{display:none;position:absolute;z-index:1000;left:0;right:0;bottom:calc(100% + 5px);max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:5px}
+    .item-desc-suggestions.show{display:block}
+    .item-desc-suggestion{display:block;width:100%;padding:10px 12px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;text-align:right;font:inherit;font-size:14px;color:#0f172a;border-radius:7px}
+    .item-desc-suggestion:last-child{border-bottom:0}
+    .item-desc-suggestion:active{background:#e2e8f0}
     .item-total-line {
       margin-top: 8px;
       padding-top: 8px;
@@ -1064,9 +1070,10 @@
         <span class="item-badge">ردیف <span class="row-num">${container.children.length + 1}</span></span>
         <button type="button" class="btn-remove" onclick="removeItem(this)">حذف ردیف</button>
       </div>
-      <div class="form-group">
+      <div class="form-group item-desc-wrap">
         <label>شرح کالا یا خدمات</label>
-        <input type="text" class="item-desc" value="${desc}" placeholder="مثلاً: سیم‌کشی و نصب کلید و پریز..." />
+        <input type="text" class="item-desc" value="${escapeHistoryText(desc)}" placeholder="مثلاً: سیم‌کشی و نصب کلید و پریز..." autocomplete="off" />
+        <div class="item-desc-suggestions" role="listbox"></div>
       </div>
       <div class="row-2">
         <div class="form-group" style="margin-bottom:0;">
@@ -1118,6 +1125,56 @@
     renumberRows();
     calculateAll();
   }
+
+  const ITEM_DESC_HISTORY_KEY = 'invoice_item_description_history_v1';
+  function getItemDescriptionHistory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ITEM_DESC_HISTORY_KEY) || '[]');
+      return Array.isArray(saved) ? saved.filter(x => typeof x === 'string' && x.trim()) : [];
+    } catch (e) { return []; }
+  }
+  function rememberItemDescription(value) {
+    const text = String(value || '').trim();
+    if (!text) return;
+    const history = getItemDescriptionHistory().filter(x => x.toLocaleLowerCase() !== text.toLocaleLowerCase());
+    history.unshift(text);
+    try { localStorage.setItem(ITEM_DESC_HISTORY_KEY, JSON.stringify(history.slice(0, 100))); } catch (e) {}
+  }
+  function renderItemDescriptionSuggestions(input, showAll = false) {
+    const wrap = input.closest('.item-desc-wrap');
+    const panel = wrap && wrap.querySelector('.item-desc-suggestions');
+    if (!panel) return;
+    const query = input.value.trim().toLocaleLowerCase();
+    const matches = getItemDescriptionHistory().filter(x => showAll || !query || x.toLocaleLowerCase().includes(query)).slice(0, 8);
+    panel.innerHTML = matches.map(x => '<button type="button" class="item-desc-suggestion">' + escapeHistoryText(x) + '</button>').join('');
+    panel.classList.toggle('show', matches.length > 0);
+  }
+  document.addEventListener('focusin', e => {
+    if (e.target.matches('.item-desc')) renderItemDescriptionSuggestions(e.target, true);
+  });
+  document.addEventListener('input', e => {
+    if (e.target.matches('.item-desc')) renderItemDescriptionSuggestions(e.target, false);
+  });
+  document.addEventListener('focusout', e => {
+    if (!e.target.matches('.item-desc')) return;
+    rememberItemDescription(e.target.value);
+    setTimeout(() => {
+      const panel = e.target.closest('.item-desc-wrap')?.querySelector('.item-desc-suggestions');
+      if (panel) panel.classList.remove('show');
+    }, 180);
+  });
+  document.addEventListener('pointerdown', e => {
+    const option = e.target.closest('.item-desc-suggestion');
+    if (!option) return;
+    const wrap = option.closest('.item-desc-wrap');
+    const input = wrap && wrap.querySelector('.item-desc');
+    if (!input) return;
+    e.preventDefault();
+    input.value = option.textContent;
+    rememberItemDescription(input.value);
+    option.parentElement.classList.remove('show');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   function removeItem(btn) {
     const container = document.getElementById('itemsContainer');
