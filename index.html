@@ -1359,7 +1359,7 @@
       currency.dir = 'rtl';
       currency.style.unicodeBidi = 'isolate';
       currency.textContent = ' تومان';
-      target.append(number, currency);
+      target.append(currency, number);
     };
     setMoneyText('p-subTotal', subTotal);
     setMoneyText('p-discount', discount);
@@ -1570,8 +1570,8 @@
     if (!canvas) return;
     const invNum = document.getElementById('invoiceNumber').value || 'factor';
     const link = document.createElement('a');
-    link.download = `Factor-${invNum}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.download = `Factor-${invNum}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
     link.click();
   }
 
@@ -1581,7 +1581,7 @@
     const invNum = document.getElementById('invoiceNumber').value || 'factor';
 
     canvas.toBlob(async (blob) => {
-      const file = new File([blob], `Factor-${invNum}.png`, { type: 'image/png' });
+      const file = new File([blob], `Factor-${invNum}.jpg`, { type: 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
@@ -1598,7 +1598,7 @@
         alert('مرورگر شما اشتراک‌گذاری مستقیم را پشتیبانی نمی‌کند؛ فایل عکس در گوشی ذخیره می‌شود.');
         downloadInvoiceImage();
       }
-    }, 'image/png');
+    }, 'image/jpeg', 0.92);
   }
 
   async function downloadInvoicePDF() {
