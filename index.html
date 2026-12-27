@@ -622,7 +622,7 @@
             <tr>
               <th style="width: 45px;">ردیف</th>
               <th>شرح کالا / خدمات</th>
-              <th style="width: 70px;">تعداد</th>
+              <th style="width: 105px;">تعداد / واحد</th>
               <th style="width: 120px;">فی (تومان)</th>
               <th style="width: 135px;">مبلغ کل (تومان)</th>
             </tr>
@@ -844,7 +844,7 @@
 
   let itemCount = 0;
 
-  function addItem(desc = '', qty = '', price = '') {
+  function addItem(desc = '', qty = '', price = '', unit = 'عدد') {
     itemCount++;
     const container = document.getElementById('itemsContainer');
     const div = document.createElement('div');
@@ -864,6 +864,35 @@
           <input type="text" inputmode="decimal" class="item-qty" value="${qty}" placeholder="مثلاً 2" oninput="calculateAll()" />
         </div>
         <div class="form-group" style="margin-bottom:0;">
+          <label>واحد شمارش</label>
+          <select class="item-unit">
+            <option value="عدد">عدد</option>
+            <option value="دستگاه">دستگاه</option>
+            <option value="کیلوگرم">کیلوگرم</option>
+            <option value="گرم">گرم</option>
+            <option value="تن">تن</option>
+            <option value="متر">متر</option>
+            <option value="سانتی‌متر">سانتی‌متر</option>
+            <option value="مترمربع">مترمربع</option>
+            <option value="مترمکعب">مترمکعب</option>
+            <option value="لیتر">لیتر</option>
+            <option value="میلی‌لیتر">میلی‌لیتر</option>
+            <option value="بسته">بسته</option>
+            <option value="کارتن">کارتن</option>
+            <option value="جعبه">جعبه</option>
+            <option value="رول">رول</option>
+            <option value="شاخه">شاخه</option>
+            <option value="برگ">برگ</option>
+            <option value="تخته">تخته</option>
+            <option value="جفت">جفت</option>
+            <option value="سرویس">سرویس</option>
+            <option value="نفر">نفر</option>
+            <option value="ساعت">ساعت</option>
+            <option value="روز">روز</option>
+            <option value="ماه">ماه</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
           <label>فی / قیمت واحد (تومان)</label>
           <input type="text" inputmode="numeric" class="item-price" value="${price}" placeholder="مثلاً 150,000" oninput="formatNumberInput(this); calculateAll();" />
         </div>
@@ -873,6 +902,8 @@
         <span class="item-row-total">0 تومان</span>
       </div>
     `;
+    const unitSelect = div.querySelector('.item-unit');
+    unitSelect.value = unit || 'عدد';
     container.appendChild(div);
     renumberRows();
     calculateAll();
@@ -1016,7 +1047,7 @@
       tr.innerHTML = `
         <td>${idx + 1}</td>
         <td class="desc-cell">${desc}</td>
-        <td>${qty || 0}</td>
+        <td>${qty || 0} ${escapeHistoryText(box.querySelector('.item-unit').value || 'عدد')}</td>
         <td>${formatComma(price)}</td>
         <td><strong>${formatComma(total)}</strong></td>
       `;
@@ -1033,7 +1064,7 @@
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
@@ -1059,7 +1090,7 @@
   function deleteHistoryInvoice(encoded){const [sellerKey,invNum]=decodeURIComponent(encoded).split('|');if(!confirm('این فاکتور از تاریخچه حذف شود؟'))return;localStorage.setItem('invoice_history_v1',JSON.stringify(getInvoiceHistory().filter(x=>!(x.sellerKey===sellerKey&&x.invNum===invNum))));renderHistory();}
   function loadHistoryInvoice(index){const query=(document.getElementById('historySearch').value||'').trim().toLowerCase();const filtered=getInvoiceHistory().filter(x=>(x.seller||'').toLowerCase().includes(query)||(x.date||'').toLowerCase().includes(query));const x=filtered[index];if(!x)return;
     document.getElementById('sellerSelect').value=x.sellerKey;onSellerChange();document.getElementById('documentType').value=x.documentType||'invoice';document.getElementById('includeStamp').checked=x.includeStamp!==false;document.getElementById('issueDate').value=x.date;document.getElementById('invoiceNumber').value=x.invNum;document.getElementById('buyerName').value=x.buyer||'';document.getElementById('buyerPhone').value=x.phone==='-'?'':(x.phone||'');document.getElementById('discountInput').value=formatComma(x.discount||0);
-    document.getElementById('itemsContainer').innerHTML='';(x.items||[]).forEach(it=>addItem(it.desc,it.qty,it.price));if(!(x.items||[]).length)addItem();calculateAll();document.getElementById('historyModal').style.display='none';openPreview();
+    document.getElementById('itemsContainer').innerHTML='';(x.items||[]).forEach(it=>addItem(it.desc,it.qty,it.price,it.unit||'عدد'));if(!(x.items||[]).length)addItem();calculateAll();document.getElementById('historyModal').style.display='none';openPreview();
   }
 
   function closePreview() {
