@@ -1174,6 +1174,7 @@
     rememberItemDescription(input.value);
     option.parentElement.classList.remove('show');
     input.dispatchEvent(new Event('input', { bubbles: true }));
+    option.parentElement.classList.remove('show');
   });
 
   function removeItem(btn) {
