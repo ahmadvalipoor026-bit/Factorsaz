@@ -467,7 +467,7 @@
     }
   
     /* Argh Asa: monochrome accounting invoice inspired by supplied reference */
-    #invoice-paper.seller-asa{width:640px;min-width:640px;box-sizing:border-box;padding:0;border:1.5px solid #222;color:#111;font-family:Tahoma,Arial,sans-serif;background:#fff}
+    #invoice-paper.seller-asa{width:600px;min-width:600px;box-sizing:border-box;padding:12px;border:1.5px solid #222;color:#111;font-family:Tahoma,Arial,sans-serif;background:#fff}
     #invoice-paper.seller-asa .inv-header{min-height:78px;box-sizing:border-box;margin:0;padding:10px 14px;border:0;border-bottom:1.5px solid #222;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px}
     #invoice-paper.seller-asa .inv-title-box{grid-column:2;grid-row:1;text-align:center}
     #invoice-paper.seller-asa .inv-title-box h2{color:#111;font-size:25px}
@@ -484,11 +484,10 @@
     #invoice-paper.seller-asa table.inv-table td.desc-cell{font-weight:400}
     #invoice-paper.seller-asa .inv-footer-grid{display:flex;flex-direction:column;gap:0;margin:0}
     #invoice-paper.seller-asa .totals-box{width:100%;border:0;border-top:1px solid #222;border-radius:0}
-    #invoice-paper.seller-asa .tot-line{min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px}
-    #invoice-paper.seller-asa .tot-line span:last-child{flex:1;text-align:right;direction:rtl}
-    #invoice-paper.seller-asa .tot-line span:last-child{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0.1px}
-    #invoice-paper.seller-asa #p-grandTotalWords{display:block;flex:1;max-width:none!important;text-align:right!important;direction:rtl;unicode-bidi:plaintext;white-space:normal;line-height:1.9;word-spacing:1px}
-    #invoice-paper.seller-asa .tot-line{column-gap:12px}
+    #invoice-paper.seller-asa .tot-line{display:flex;align-items:center;justify-content:space-between;direction:rtl;gap:12px;min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px}
+    #invoice-paper.seller-asa .tot-line span:first-child{flex:0 0 auto;text-align:right;white-space:nowrap}
+    #invoice-paper.seller-asa .tot-line span:last-child{flex:0 1 58%;min-width:0;text-align:left;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0.1px}
+    #invoice-paper.seller-asa #p-grandTotalWords{display:block;flex:0 1 58%;max-width:58%!important;min-width:0;text-align:left!important;direction:rtl;unicode-bidi:plaintext;white-space:normal;line-height:1.9;word-spacing:1px;overflow-wrap:anywhere}
     #invoice-paper.seller-asa .tot-line:last-child{background:#fff!important;color:#111!important}
     #invoice-paper.seller-asa .stamp-area{width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-top:1px solid #222;text-align:center;color:#111}
     #invoice-paper.seller-asa .stamp-area p{color:#111}
