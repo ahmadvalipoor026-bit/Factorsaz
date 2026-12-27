@@ -14,7 +14,7 @@
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -680,10 +680,14 @@
 
   const SUPABASE_URL = 'https://mojdmyqjyetqpinkjxcn.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8WXpNF2ZI38NkNTZAYjnew_3Ot34Fr-';
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let supabaseClient = null;
 
   async function initializeSharedHistory() {
     try {
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        throw new Error('Supabase browser SDK failed to load');
+      }
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
       await migrateLegacyHistory();
       currentHistoryRows = await getInvoiceHistory();
       sharedHistoryChannel = supabaseClient
