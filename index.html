@@ -459,20 +459,149 @@
       color: #1e3a8a;
       line-height: 1.6;
     }
-    #invoice-paper.mode-typed { color:#111827; }
-    #invoice-paper.mode-typed * { font-family: inherit; }
-    #invoice-paper.mode-handwritten { color:#1554a5; }
-    #invoice-paper.mode-handwritten,
-    #invoice-paper.mode-handwritten * {
+    /* Handwriting affects entered item values only, not the invoice labels or layout. */
+    #invoice-paper.mode-handwritten .inv-table tbody td {
       color:#1554a5 !important;
       font-family:"Aref Ruqaa","B Nazanin","Segoe Print",cursive !important;
-      font-weight:600;
+      font-weight:700;
     }
-    #invoice-paper.mode-handwritten .inv-table th {
-      color:#ffffff !important;
+    #invoice-paper.mode-handwritten .inv-table tbody td strong {
+      color:#1554a5 !important;
       font-family:inherit !important;
     }
-    #invoice-paper.mode-handwritten .inv-table td { border-color:#8aa9d3; }
+
+    /* Four formal accounting invoice templates */
+    #invoice-paper.template-classic {
+      border:2px solid #111827;
+      color:#111827;
+      border-radius:0;
+      box-shadow:none;
+    }
+    #invoice-paper.template-classic .inv-header {
+      border-bottom:3px double #111827;
+    }
+    #invoice-paper.template-classic .inv-title-box h2,
+    #invoice-paper.template-classic .party-box strong { color:#111827; }
+    #invoice-paper.template-classic .inv-meta,
+    #invoice-paper.template-classic .party-box {
+      background:#fff;
+      border:1px solid #555;
+      border-radius:0;
+    }
+    #invoice-paper.template-classic .inv-table th {
+      background:#e5e7eb;
+      color:#111827;
+      border:1px solid #111827;
+    }
+    #invoice-paper.template-classic .inv-table td { border:1px solid #555; }
+    #invoice-paper.template-classic .totals-box {
+      border:1.5px solid #111827;
+      border-radius:0;
+    }
+    #invoice-paper.template-classic .tot-line:last-child {
+      background:#e5e7eb;
+      color:#111827;
+    }
+
+    #invoice-paper.template-ledger {
+      border:3px solid #263238;
+      border-radius:0;
+      color:#17212b;
+    }
+    #invoice-paper.template-ledger .inv-header {
+      background:#263238;
+      color:#fff;
+      padding:14px;
+      margin:-24px -24px 16px;
+      border:0;
+    }
+    #invoice-paper.template-ledger .inv-title-box h2,
+    #invoice-paper.template-ledger .inv-title-box p { color:#fff; }
+    #invoice-paper.template-ledger .inv-meta {
+      background:#fff;
+      color:#17212b;
+      border:1px solid #fff;
+      border-radius:0;
+    }
+    #invoice-paper.template-ledger .party-box {
+      border:1px solid #687780;
+      border-radius:0;
+      background:#fff;
+    }
+    #invoice-paper.template-ledger .party-box strong {
+      color:#263238;
+      border-bottom:2px solid #263238;
+    }
+    #invoice-paper.template-ledger .inv-table th {
+      background:#455a64;
+      border:1px solid #263238;
+    }
+    #invoice-paper.template-ledger .inv-table td { border:1px solid #87969d; }
+    #invoice-paper.template-ledger .totals-box {
+      border:2px solid #455a64;
+      border-radius:0;
+    }
+    #invoice-paper.template-ledger .tot-line:last-child { background:#455a64; }
+
+    #invoice-paper.template-blue {
+      border:2px solid #174b83;
+      border-radius:2px;
+      color:#172b45;
+    }
+    #invoice-paper.template-blue .inv-header {
+      border-bottom:7px solid #245f9e;
+      background:#f0f5fa;
+      padding:12px;
+    }
+    #invoice-paper.template-blue .inv-title-box h2,
+    #invoice-paper.template-blue .party-box strong { color:#174b83; }
+    #invoice-paper.template-blue .inv-meta,
+    #invoice-paper.template-blue .party-box {
+      background:#f5f8fc;
+      border:1px solid #9db5ce;
+      border-radius:2px;
+    }
+    #invoice-paper.template-blue .inv-table th {
+      background:#245f9e;
+      border:1px solid #174b83;
+    }
+    #invoice-paper.template-blue .inv-table td { border:1px solid #9db5ce; }
+    #invoice-paper.template-blue .totals-box {
+      border:2px solid #245f9e;
+      border-radius:2px;
+    }
+    #invoice-paper.template-blue .tot-line:last-child { background:#245f9e; }
+
+    #invoice-paper.template-minimal {
+      border:1px solid #9ca3af;
+      border-radius:0;
+      color:#202a35;
+    }
+    #invoice-paper.template-minimal .inv-header {
+      border-bottom:1px solid #64748b;
+    }
+    #invoice-paper.template-minimal .inv-title-box h2,
+    #invoice-paper.template-minimal .party-box strong { color:#263b50; }
+    #invoice-paper.template-minimal .inv-meta,
+    #invoice-paper.template-minimal .party-box {
+      background:#fff;
+      border:1px solid #cbd5e1;
+      border-radius:0;
+    }
+    #invoice-paper.template-minimal .inv-table th {
+      background:#eef2f6;
+      color:#263b50;
+      border:1px solid #9ca3af;
+    }
+    #invoice-paper.template-minimal .inv-table td { border:1px solid #cbd5e1; }
+    #invoice-paper.template-minimal .totals-box {
+      border:1px solid #64748b;
+      border-radius:0;
+    }
+    #invoice-paper.template-minimal .tot-line:last-child {
+      background:#eef2f6;
+      color:#17212b;
+    }
     #invoice-paper.mode-blank #p-invNum,
     #invoice-paper.mode-blank #p-date,
     #invoice-paper.mode-blank #p-buyer,
@@ -516,6 +645,17 @@
   <div class="card">
     <div class="card-title">
       <span>۱. مشخصات فاکتور و طرفین</span>
+    </div>
+
+    <div class="form-group">
+      <label for="invoiceTemplate">قالب رسمی فاکتور</label>
+      <select id="invoiceTemplate" onchange="saveInvoiceTemplate()">
+        <option value="classic">۱. کلاسیک حسابداری؛ جدول خط‌کشی مشکی</option>
+        <option value="ledger">۲. دفتر حسابداری؛ سربرگ تیره و جدول فشرده</option>
+        <option value="blue">۳. رسمی آبی؛ سربرگ و نوارهای آبی</option>
+        <option value="minimal">۴. رسمی ساده؛ کادرهای ظریف و مینیمال</option>
+      </select>
+      <small style="display:block;color:#64748b;margin-top:6px;line-height:1.7;">قالب هر فروشنده جداگانه ذخیره می‌شود.</small>
     </div>
 
     <div class="form-group">
@@ -786,6 +926,20 @@
     return 'invoice_writing_mode_v1_' + (document.getElementById('sellerSelect')?.value || 'bargh_asa');
   }
 
+  function getInvoiceTemplateKey() {
+    return 'invoice_template_v1_' + (document.getElementById('sellerSelect')?.value || 'bargh_asa');
+  }
+
+  function saveInvoiceTemplate() {
+    try { localStorage.setItem(getInvoiceTemplateKey(), document.getElementById('invoiceTemplate').value); } catch (e) {}
+  }
+
+  function loadInvoiceTemplate(sellerKey) {
+    let template = 'classic';
+    try { template = localStorage.getItem('invoice_template_v1_' + sellerKey) || 'classic'; } catch (e) {}
+    document.getElementById('invoiceTemplate').value = ['classic','ledger','blue','minimal'].includes(template) ? template : 'classic';
+  }
+
   function saveInvoiceWritingMode() {
     const mode = document.getElementById('invoiceWritingMode').value;
     try { localStorage.setItem(getInvoiceWritingModeKey(), mode); } catch (e) {}
@@ -891,6 +1045,7 @@
     }
     document.getElementById('headerSubtitle').textContent = nameInput.value || 'فروشنده';
     loadInvoiceWritingMode(key);
+    loadInvoiceTemplate(key);
     try { localStorage.setItem('selected_seller_key', key); } catch (e) {}
   }
 
@@ -1211,9 +1366,10 @@
     const documentType = document.getElementById('documentType').value;
     const includeStamp = document.getElementById('includeStamp').checked;
     const invoiceWritingMode = document.getElementById('invoiceWritingMode').value || 'typed';
+    const invoiceTemplate = document.getElementById('invoiceTemplate').value || 'classic';
     const invoicePaper = document.getElementById('invoice-paper');
-    invoicePaper.classList.remove('mode-typed','mode-handwritten','mode-blank');
-    invoicePaper.classList.add('mode-' + invoiceWritingMode);
+    invoicePaper.classList.remove('mode-typed','mode-handwritten','mode-blank','template-classic','template-ledger','template-blue','template-minimal');
+    invoicePaper.classList.add('mode-' + invoiceWritingMode, 'template-' + invoiceTemplate);
     const isProforma = documentType === 'proforma';
 
     document.getElementById('p-documentTitle').textContent = isProforma
@@ -1278,7 +1434,7 @@
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    await saveInvoiceToHistory({sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, invoiceWritingMode, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    await saveInvoiceToHistory({sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, invoiceWritingMode, invoiceTemplate, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
@@ -1412,6 +1568,8 @@
     document.getElementById('includeStamp').checked = x.includeStamp !== false;
     document.getElementById('invoiceWritingMode').value = x.invoiceWritingMode || 'typed';
     saveInvoiceWritingMode();
+    document.getElementById('invoiceTemplate').value = x.invoiceTemplate || 'classic';
+    saveInvoiceTemplate();
     document.getElementById('issueDate').value = x.date;
     document.getElementById('invoiceNumber').value = x.invNum;
     document.getElementById('buyerName').value = x.buyer || '';
