@@ -1150,6 +1150,9 @@
 
     const documentType = document.getElementById('documentType').value;
     const includeStamp = document.getElementById('includeStamp').checked;
+    const invoicePaper = document.getElementById('invoice-paper');
+    invoicePaper.classList.remove('seller-ava');
+    if (key === 'ava_electric') invoicePaper.classList.add('seller-ava');
     const isProforma = documentType === 'proforma';
 
     document.getElementById('p-documentTitle').textContent = isProforma
