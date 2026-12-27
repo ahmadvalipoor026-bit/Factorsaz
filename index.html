@@ -467,7 +467,7 @@
     }
   
     /* Argh Asa: monochrome accounting invoice inspired by supplied reference */
-    #invoice-paper.seller-asa{width:560px;min-width:560px;max-width:100%;margin:0 auto;box-sizing:border-box;padding:12px;border:2px solid #222!important;color:#111;font-family:Tahoma,Arial,sans-serif;background:#fff;direction:rtl}
+    #invoice-paper.seller-asa{position:relative;width:560px;min-width:560px;max-width:100%;margin:0 auto;box-sizing:border-box;padding:12px;border:0!important;color:#111;font-family:Tahoma,Arial,sans-serif;background:#fff;direction:rtl} #invoice-paper.seller-asa::after{content:'';position:absolute;inset:12px;border:1.5px solid #222;pointer-events:none;z-index:20}
     #invoice-paper.seller-asa .inv-header{min-height:78px;box-sizing:border-box;margin:0;padding:10px 14px;border:0;border-bottom:1.5px solid #222;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px}
     #invoice-paper.seller-asa .inv-title-box{grid-column:2;grid-row:1;text-align:center}
     #invoice-paper.seller-asa .inv-title-box h2{color:#111;font-size:25px}
@@ -490,10 +490,10 @@
     #invoice-paper.seller-asa table.inv-table td.desc-cell{font-weight:400;text-align:right;direction:rtl}
     #invoice-paper.seller-asa .inv-footer-grid{display:flex;flex-direction:column;gap:0;margin:0}
     #invoice-paper.seller-asa .totals-box{width:100%;border:0;border-top:1px solid #222;border-radius:0}
-    #invoice-paper.seller-asa .tot-line{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start!important;direction:rtl;gap:10px;min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px;text-align:right!important;box-sizing:border-box;width:100%}
-    #invoice-paper.seller-asa .tot-line span:first-child{flex:0 0 auto;min-width:0;text-align:right!important;white-space:normal;direction:rtl}
-    #invoice-paper.seller-asa .tot-line span:last-child{flex:0 1 auto;min-width:0;text-align:right!important;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere;white-space:normal;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0.1px}
-    #invoice-paper.seller-asa #p-grandTotalWords{display:inline!important;flex:0 1 auto;max-width:none!important;min-width:0;text-align:right!important;direction:rtl;unicode-bidi:plaintext;white-space:normal;line-height:1.9;word-spacing:1px;overflow-wrap:anywhere}
+    #invoice-paper.seller-asa .tot-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;direction:rtl;column-gap:12px;min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px;text-align:right!important;box-sizing:border-box;width:100%}
+    #invoice-paper.seller-asa .tot-line>span:first-child{min-width:0;text-align:right!important;white-space:normal;direction:rtl}
+    #invoice-paper.seller-asa .tot-line>span:last-child{display:block;min-width:0;max-width:100%;justify-self:stretch;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;overflow-wrap:break-word;word-break:normal;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
+    #invoice-paper.seller-asa #p-grandTotalWords{display:block!important;max-width:100%!important;min-width:0;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;line-height:2;word-spacing:normal;overflow-wrap:break-word;word-break:normal}
     #invoice-paper.seller-asa .tot-line:last-child{background:#fff!important;color:#111!important}
     #invoice-paper.seller-asa .stamp-area{width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-top:1px solid #222;text-align:center;color:#111}
     #invoice-paper.seller-asa .stamp-area p{color:#111}
@@ -1348,10 +1348,29 @@
     const discount = parseCleanNumber(document.getElementById('discountInput').value);
     const grandTotal = Math.max(0, subTotal - discount);
 
-    document.getElementById('p-subTotal').textContent = formatComma(subTotal) + ' تومان';
-    document.getElementById('p-discount').textContent = formatComma(discount) + ' تومان';
-    document.getElementById('p-grandTotal').textContent = formatComma(grandTotal) + ' تومان';
-    document.getElementById('p-grandTotalWords').textContent = numberToPersianWords(grandTotal) + ' تومان';
+    const setMoneyText = (id, amount) => {
+      const target = document.getElementById(id);
+      target.replaceChildren();
+      const number = document.createElement('bdi');
+      number.dir = 'ltr';
+      number.style.unicodeBidi = 'isolate';
+      number.textContent = formatComma(amount);
+      const currency = document.createElement('bdi');
+      currency.dir = 'rtl';
+      currency.style.unicodeBidi = 'isolate';
+      currency.textContent = ' تومان';
+      target.append(number, currency);
+    };
+    setMoneyText('p-subTotal', subTotal);
+    setMoneyText('p-discount', discount);
+    setMoneyText('p-grandTotal', grandTotal);
+    const wordsTarget = document.getElementById('p-grandTotalWords');
+    wordsTarget.replaceChildren();
+    const wordsBdi = document.createElement('bdi');
+    wordsBdi.dir = 'rtl';
+    wordsBdi.style.unicodeBidi = 'isolate';
+    wordsBdi.textContent = numberToPersianWords(grandTotal) + ' تومان';
+    wordsTarget.appendChild(wordsBdi);
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
@@ -1509,6 +1528,7 @@
     toast.style.display = 'block';
     const element = document.getElementById('invoice-paper');
     try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const canvas = await html2canvas(element, {
         scale: 2.5,
         useCORS: true,
@@ -1518,9 +1538,12 @@
           if (clonedPaper && clonedPaper.classList.contains('seller-asa')) {
             const exportFix = clonedDoc.createElement('style');
             exportFix.textContent = `
-              #invoice-paper.seller-asa{width:560px!important;min-width:560px!important;max-width:560px!important;box-sizing:border-box!important;border:2px solid #222!important;direction:rtl!important}
-              #invoice-paper.seller-asa .tot-line{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;direction:rtl!important;text-align:right!important;gap:10px!important}
-              #invoice-paper.seller-asa .tot-line span,#invoice-paper.seller-asa #p-grandTotalWords{text-align:right!important;direction:rtl!important;unicode-bidi:plaintext!important}
+              #invoice-paper.seller-asa{position:relative!important;width:560px!important;min-width:560px!important;max-width:560px!important;box-sizing:border-box!important;border:0!important;padding:12px!important;direction:rtl!important}
+              #invoice-paper.seller-asa::after{content:''!important;position:absolute!important;inset:12px!important;border:1.5px solid #222!important;pointer-events:none!important;z-index:20!important}
+              #invoice-paper.seller-asa .tot-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;direction:rtl!important;text-align:right!important;column-gap:12px!important}
+              #invoice-paper.seller-asa .tot-line>span:first-child,#invoice-paper.seller-asa .tot-line>span:last-child,#invoice-paper.seller-asa #p-grandTotalWords{text-align:right!important;direction:rtl!important;unicode-bidi:isolate!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+              #invoice-paper.seller-asa .tot-line bdi[dir='ltr']{direction:ltr!important;unicode-bidi:isolate!important}
+              #invoice-paper.seller-asa .tot-line bdi[dir='rtl']{direction:rtl!important;unicode-bidi:isolate!important}
               #invoice-paper.seller-asa table.inv-table{width:100%!important;table-layout:fixed!important}
               #invoice-paper.seller-asa table.inv-table th,#invoice-paper.seller-asa table.inv-table td{border:1px solid #222!important;box-sizing:border-box!important}
               #invoice-paper.seller-asa table.inv-table th:nth-child(1),#invoice-paper.seller-asa table.inv-table td:nth-child(1){width:7%!important}
