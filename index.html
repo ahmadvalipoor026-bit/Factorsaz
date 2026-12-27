@@ -489,7 +489,10 @@
     #invoice-paper.seller-asa table.inv-table tr:nth-child(even){background:#fff}
     #invoice-paper.seller-asa table.inv-table td.desc-cell{font-weight:400;text-align:right;direction:rtl}
     #invoice-paper.seller-asa .inv-footer-grid{display:flex;flex-direction:column;gap:0;margin:0}
-    #invoice-paper.seller-asa .totals-box{width:100%;border:0;border-top:1px solid #222;border-radius:0}
+    #invoice-paper.seller-asa .totals-box{order:1;width:100%;border:0;border-top:1px solid #222;border-radius:0}
+    #invoice-paper.seller-asa .stamp-area{order:2;align-self:stretch;width:100%;min-height:92px;box-sizing:border-box;padding:8px 12px 10px;border-top:1px solid #222;text-align:left!important;color:#111;display:flex;align-items:flex-end;justify-content:flex-start}
+    #invoice-paper.seller-asa .stamp-area p{display:none!important}
+    #invoice-paper.seller-asa .stamp-area img{display:block;max-width:125px;max-height:72px;width:auto;height:auto;object-fit:contain;margin:0 auto 0 0!important}
     #invoice-paper.seller-asa .tot-line{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;direction:rtl!important;gap:8px;min-height:34px;padding:7px 10px;border-bottom:1px solid #222;border-radius:0;background:#fff;color:#111;font-size:12px;text-align:right!important;box-sizing:border-box;width:100%}
     #invoice-paper.seller-asa .tot-line>span:first-child{flex:0 0 auto;min-width:0;text-align:right!important;white-space:normal;direction:rtl}
     #invoice-paper.seller-asa .tot-line>span:last-child{display:inline-block;flex:0 1 auto;min-width:0;max-width:100%;text-align:right!important;direction:rtl;unicode-bidi:isolate;white-space:normal;overflow-wrap:break-word;word-break:normal;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
@@ -953,7 +956,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       const swCode = `
-        const CACHE_NAME = 'factor-saz-v2';
+        const CACHE_NAME = 'factor-saz-v3';
         self.addEventListener('install', event => {
           self.skipWaiting();
         });
@@ -1550,6 +1553,11 @@
               #invoice-paper.seller-asa .tot-line>span:last-child{display:inline-flex!important;flex-direction:row!important;direction:rtl!important;unicode-bidi:isolate!important;align-items:center!important}
               #invoice-paper.seller-asa .tot-line bdi[dir='ltr']{direction:ltr!important;unicode-bidi:isolate!important}
               #invoice-paper.seller-asa .tot-line bdi[dir='rtl']{direction:rtl!important;unicode-bidi:isolate!important}
+              #invoice-paper.seller-asa .inv-footer-grid{display:flex!important;flex-direction:column!important}
+              #invoice-paper.seller-asa .totals-box{order:1!important;width:100%!important}
+              #invoice-paper.seller-asa .stamp-area{order:2!important;align-self:stretch!important;width:100%!important;min-height:92px!important;display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;text-align:left!important;padding:8px 12px 10px!important;border-top:1px solid #222!important}
+              #invoice-paper.seller-asa .stamp-area p{display:none!important}
+              #invoice-paper.seller-asa .stamp-area img{display:block!important;max-width:125px!important;max-height:72px!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:0 auto 0 0!important}
               #invoice-paper.seller-asa table.inv-table{width:100%!important;table-layout:fixed!important}
               #invoice-paper.seller-asa table.inv-table th,#invoice-paper.seller-asa table.inv-table td{border:1px solid #222!important;box-sizing:border-box!important}
               #invoice-paper.seller-asa table.inv-table th:nth-child(1),#invoice-paper.seller-asa table.inv-table td:nth-child(1){width:7%!important}
@@ -1580,26 +1588,20 @@
       alert('مرورگر نتوانست عکس را با فرمت JPG بسازد. لطفاً مرورگر را به‌روز کنید.');
       return;
     }
-    const file = new File([blob], `Factor-${invNum}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
-    // Android/PWA may ignore download= for blob URLs; hand the actual JPEG file to the native share sheet.
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: `ذخیره تصویر فاکتور ${invNum}` });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
+    // Save directly through the browser download manager; do not invoke the share sheet here.
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = `Factor-${invNum}.jpg`;
-    link.type = 'image/jpeg';
-    link.style.display = 'none';
+    link.setAttribute('type', 'image/jpeg');
+    link.style.position = 'fixed';
+    link.style.left = '-10000px';
     document.body.appendChild(link);
     link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setTimeout(() => {
+      link.remove();
+      URL.revokeObjectURL(url);
+    }, 60000);
   }
 
   async function shareInvoiceImage() {
