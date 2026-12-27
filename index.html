@@ -503,7 +503,25 @@
       <select id="sellerSelect" onchange="onSellerChange()">
         <option value="bargh_asa">خدمات و فروش تأسیساتی برق آسا</option>
         <option value="ava_electric">الکتریکی آوا (روشنایی، صنعتی)</option>
+        <option value="manual">✍️ ورود دستی اطلاعات فروشنده</option>
       </select>
+    </div>
+
+    <div id="manualSellerPanel" class="item-box" style="display:none;">
+      <div class="form-group">
+        <label for="manualSellerName">نام فروشگاه / فروشنده</label>
+        <input type="text" id="manualSellerName" placeholder="نام فروشگاه را وارد کنید" oninput="saveManualSeller()" />
+      </div>
+      <div class="form-group">
+        <label for="manualSellerPhone">شماره موبایل فروشنده</label>
+        <input type="tel" id="manualSellerPhone" dir="ltr" style="text-align:right;" placeholder="مثلاً 09123456789" oninput="saveManualSeller()" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="manualSellerStamp">تصویر مهر فروشنده (اختیاری)</label>
+        <input type="file" id="manualSellerStamp" accept="image/*" onchange="handleManualStampUpload(this)" />
+        <img id="manualSellerStampPreview" alt="پیش‌نمایش مهر فروشنده" style="display:none;max-width:150px;max-height:100px;object-fit:contain;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;padding:5px;background:white;" />
+        <button type="button" class="btn-remove" id="removeManualStamp" style="display:none;margin-top:8px;" onclick="removeManualStamp()">حذف تصویر مهر</button>
+      </div>
     </div>
 
     <div class="row-2">
@@ -717,15 +735,100 @@
     }
   };
 
+  function getManualSeller() {
+    try {
+      return JSON.parse(localStorage.getItem('manual_seller_profile_v1') || '{}') || {};
+    } catch (e) { return {}; }
+  }
+
+  function saveManualSeller() {
+    const profile = getManualSeller();
+    profile.name = document.getElementById('manualSellerName').value.trim();
+    profile.phone = document.getElementById('manualSellerPhone').value.trim();
+    try { localStorage.setItem('manual_seller_profile_v1', JSON.stringify(profile)); } catch (e) {
+      alert('ذخیره اطلاعات فروشنده ممکن نشد؛ فضای ذخیره‌سازی مرورگر کافی نیست.');
+    }
+    if (document.getElementById('sellerSelect').value === 'manual') {
+      document.getElementById('sellerName').value = profile.name;
+      document.getElementById('sellerPhone').value = profile.phone;
+      document.getElementById('headerSubtitle').textContent = profile.name || 'فروشنده';
+    }
+  }
+
+  function updateManualStampPreview(stamp) {
+    const preview = document.getElementById('manualSellerStampPreview');
+    const remove = document.getElementById('removeManualStamp');
+    preview.src = stamp || '';
+    preview.style.display = stamp ? 'block' : 'none';
+    remove.style.display = stamp ? 'inline-block' : 'none';
+  }
+
+  function handleManualStampUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('لطفاً یک فایل تصویری انتخاب کنید.');
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 900;
+        const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * ratio));
+        canvas.height = Math.max(1, Math.round(img.height * ratio));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const stamp = canvas.toDataURL('image/jpeg', 0.82);
+        const profile = getManualSeller();
+        profile.stamp = stamp;
+        try {
+          localStorage.setItem('manual_seller_profile_v1', JSON.stringify(profile));
+          updateManualStampPreview(stamp);
+        } catch (e) {
+          alert('ذخیره تصویر مهر ممکن نشد. لطفاً تصویر کوچک‌تری انتخاب کنید.');
+        }
+      };
+      img.onerror = () => alert('خواندن تصویر انتخاب‌شده ناموفق بود.');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeManualStamp() {
+    const profile = getManualSeller();
+    delete profile.stamp;
+    try { localStorage.setItem('manual_seller_profile_v1', JSON.stringify(profile)); } catch (e) {}
+    document.getElementById('manualSellerStamp').value = '';
+    updateManualStampPreview('');
+  }
+
   function onSellerChange() {
     const key = document.getElementById('sellerSelect').value;
-    const seller = SELLERS[key] || SELLERS.bargh_asa;
-    document.getElementById('sellerName').value = seller.name;
-    document.getElementById('sellerPhone').value = seller.phone;
-    document.getElementById('headerSubtitle').textContent = seller.name;
-    try {
-      localStorage.setItem('selected_seller_key', key);
-    } catch (e) {}
+    const manual = key === 'manual';
+    const panel = document.getElementById('manualSellerPanel');
+    panel.style.display = manual ? 'block' : 'none';
+    const nameInput = document.getElementById('sellerName');
+    const phoneInput = document.getElementById('sellerPhone');
+    nameInput.readOnly = !manual;
+    phoneInput.readOnly = !manual;
+
+    if (manual) {
+      const profile = getManualSeller();
+      document.getElementById('manualSellerName').value = profile.name || '';
+      document.getElementById('manualSellerPhone').value = profile.phone || '';
+      updateManualStampPreview(profile.stamp || '');
+      nameInput.value = profile.name || '';
+      phoneInput.value = profile.phone || '';
+    } else {
+      const seller = SELLERS[key] || SELLERS.bargh_asa;
+      nameInput.value = seller.name;
+      phoneInput.value = seller.phone;
+    }
+    document.getElementById('headerSubtitle').textContent = nameInput.value || 'فروشنده';
+    try { localStorage.setItem('selected_seller_key', key); } catch (e) {}
   }
 
   // تنظیم Manifest و Service Worker پویا
@@ -1028,10 +1131,15 @@
 
   async function openPreview() {
     const key = document.getElementById('sellerSelect').value;
-    const sellerObj = SELLERS[key] || SELLERS.bargh_asa;
+    const manualProfile = key === 'manual' ? getManualSeller() : null;
+    const sellerObj = key === 'manual' ? {
+      name: document.getElementById('sellerName').value.trim() || manualProfile.name || 'فروشنده',
+      phone: document.getElementById('sellerPhone').value.trim() || manualProfile.phone || '-',
+      stamp: manualProfile.stamp || ''
+    } : (SELLERS[key] || SELLERS.bargh_asa);
 
-    const seller = sellerObj.name;
-    const sellerPhone = sellerObj.phone;
+    const seller = document.getElementById('sellerName').value.trim() || sellerObj.name;
+    const sellerPhone = document.getElementById('sellerPhone').value.trim() || sellerObj.phone;
     const dateVal = document.getElementById('issueDate').value || getTodayJalali();
     const invNum = document.getElementById('invoiceNumber').value || dateVal.replace(/[^0-9]/g, '');
     const buyer = document.getElementById('buyerName').value.trim() || 'مشتری حضوری';
@@ -1092,7 +1200,7 @@
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    await saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    await saveInvoiceToHistory({sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
@@ -1212,7 +1320,16 @@
     const x = filtered[index];
     if (!x) return;
     document.getElementById('sellerSelect').value = x.sellerKey;
-    onSellerChange();
+    if (x.sellerKey === 'manual') {
+      const profile = getManualSeller();
+      profile.name = x.seller || profile.name || '';
+      profile.phone = x.sellerPhone || profile.phone || '';
+      if (x.sellerStamp) profile.stamp = x.sellerStamp;
+      try { localStorage.setItem('manual_seller_profile_v1', JSON.stringify(profile)); } catch (e) {}
+      onSellerChange();
+    } else {
+      onSellerChange();
+    }
     document.getElementById('documentType').value = x.documentType || 'invoice';
     document.getElementById('includeStamp').checked = x.includeStamp !== false;
     document.getElementById('issueDate').value = x.date;
