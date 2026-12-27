@@ -1512,7 +1512,26 @@
       const canvas = await html2canvas(element, {
         scale: 2.5,
         useCORS: true,
-        backgroundColor: '#ffffff'
+        backgroundColor: '#ffffff',
+        onclone: (clonedDoc) => {
+          const clonedPaper = clonedDoc.getElementById('invoice-paper');
+          if (clonedPaper && clonedPaper.classList.contains('seller-asa')) {
+            const exportFix = clonedDoc.createElement('style');
+            exportFix.textContent = `
+              #invoice-paper.seller-asa{width:560px!important;min-width:560px!important;max-width:560px!important;box-sizing:border-box!important;border:2px solid #222!important;direction:rtl!important}
+              #invoice-paper.seller-asa .tot-line{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;direction:rtl!important;text-align:right!important;gap:10px!important}
+              #invoice-paper.seller-asa .tot-line span,#invoice-paper.seller-asa #p-grandTotalWords{text-align:right!important;direction:rtl!important;unicode-bidi:plaintext!important}
+              #invoice-paper.seller-asa table.inv-table{width:100%!important;table-layout:fixed!important}
+              #invoice-paper.seller-asa table.inv-table th,#invoice-paper.seller-asa table.inv-table td{border:1px solid #222!important;box-sizing:border-box!important}
+              #invoice-paper.seller-asa table.inv-table th:nth-child(1),#invoice-paper.seller-asa table.inv-table td:nth-child(1){width:7%!important}
+              #invoice-paper.seller-asa table.inv-table th:nth-child(2),#invoice-paper.seller-asa table.inv-table td:nth-child(2){width:43%!important}
+              #invoice-paper.seller-asa table.inv-table th:nth-child(3),#invoice-paper.seller-asa table.inv-table td:nth-child(3){width:13%!important}
+              #invoice-paper.seller-asa table.inv-table th:nth-child(4),#invoice-paper.seller-asa table.inv-table td:nth-child(4){width:17%!important}
+              #invoice-paper.seller-asa table.inv-table th:nth-child(5),#invoice-paper.seller-asa table.inv-table td:nth-child(5){width:20%!important}
+            `;
+            clonedDoc.head.appendChild(exportFix);
+          }
+        }
       });
       toast.style.display = 'none';
       return canvas;
