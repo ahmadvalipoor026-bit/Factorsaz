@@ -515,8 +515,11 @@
     /* Keep the manual invoice close to the supplied handwritten accounting form */
     #invoice-paper.seller-manual{padding:10px;border:3px solid #111;border-radius:20px}
     #invoice-paper.seller-manual .inv-header{min-height:82px;margin:0 0 8px;padding:8px 12px;border:0;border-bottom:3px solid #111;border-radius:0;grid-template-columns:1fr 1.5fr 1fr}
+    #invoice-paper.seller-manual .inv-title-box{text-align:center}
     #invoice-paper.seller-manual .inv-title-box h2{text-align:center;font-size:28px;font-weight:900}
-    #invoice-paper.seller-manual .inv-meta{text-align:center;line-height:2.2}
+    #invoice-paper.seller-manual .inv-meta{text-align:left;line-height:2.2}
+    #invoice-paper.seller-manual .inv-meta>div:first-child{text-align:left}
+    #invoice-paper.seller-manual .inv-meta>div:nth-child(2){text-align:right}
     #invoice-paper.seller-manual .inv-parties{display:block;margin:0 0 8px;border:3px solid #111;border-radius:14px;overflow:hidden}
     #invoice-paper.seller-manual .party-box{border:0;border-radius:0;padding:7px 10px;text-align:center;font-size:12px;line-height:1.8}
     #invoice-paper.seller-manual .party-box strong{text-align:center;border-bottom:1px dotted #555}
@@ -527,9 +530,9 @@
     #invoice-paper.seller-manual table.inv-table td.desc-cell{text-align:center}
     #invoice-paper.seller-manual table.inv-table td.desc-cell{font-size:15px;font-weight:600;line-height:1.6}
     #invoice-paper.seller-manual .totals-box{border:3px solid #111;border-radius:14px;margin-top:8px}
-    #invoice-paper.seller-manual .tot-line{display:flex;align-items:center;justify-content:space-between;min-height:38px;text-align:center}
-    #invoice-paper.seller-manual .tot-line span{flex:1;text-align:center}
-    #invoice-paper.seller-manual .tot-line span:last-child{text-align:center;direction:rtl}
+    #invoice-paper.seller-manual .tot-line{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:38px;text-align:left;direction:rtl}
+    #invoice-paper.seller-manual .tot-line span{flex:0 1 auto;text-align:left}
+    #invoice-paper.seller-manual .tot-line span:last-child{text-align:left;direction:rtl}
 </style>
 </head>
 <body>
