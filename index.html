@@ -14,6 +14,7 @@
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -676,6 +677,29 @@
 <div class="loading-toast" id="loadingToast">در حال آماده‌سازی فاکتور... لطفاً صبر کنید</div>
 
 <script>
+
+  const SUPABASE_URL = 'https://mojdmyqjyetqpinkjxcn.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8WXpNF2ZI38NkNTZAYjnew_3Ot34Fr-';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  async function initializeSharedHistory() {
+    try {
+      await migrateLegacyHistory();
+      currentHistoryRows = await getInvoiceHistory();
+      sharedHistoryChannel = supabaseClient
+        .channel('shared-invoice-history')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'invoice_history' }, async () => {
+          if (document.getElementById('historyModal').style.display === 'block') {
+            await renderHistory();
+          }
+        })
+        .subscribe();
+    } catch (e) {
+      console.error('Shared history initialization failed:', e);
+    }
+  }
+
+
   const SELLERS = {
     bargh_asa: {
       name: "خدمات و فروش تأسیساتی برق آسا",
@@ -998,7 +1022,7 @@
     calculateAll();
   }
 
-  function openPreview() {
+  async function openPreview() {
     const key = document.getElementById('sellerSelect').value;
     const sellerObj = SELLERS[key] || SELLERS.bargh_asa;
 
@@ -1064,33 +1088,140 @@
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    await saveInvoiceToHistory({sellerKey:key, seller, date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
 
-  function getInvoiceHistory() { try { return JSON.parse(localStorage.getItem('invoice_history_v1') || '[]'); } catch(e) { return []; } }
-  function saveInvoiceToHistory(data) {
+  let currentHistoryRows = [];
+  let sharedHistoryChannel = null;
+
+  async function getInvoiceHistory() {
+    const { data, error } = await supabaseClient
+      .from('invoice_history')
+      .select('payload')
+      .order('saved_at', { ascending: false });
+    if (error) throw error;
+    return (data || []).map(row => row.payload);
+  }
+
+  async function migrateLegacyHistory() {
+    const marker = 'invoice_history_cloud_migration_v1';
+    if (localStorage.getItem(marker) === 'done') return;
+    let legacy = [];
+    try { legacy = JSON.parse(localStorage.getItem('invoice_history_v1') || '[]'); } catch (e) {}
+    const rows = (Array.isArray(legacy) ? legacy : [])
+      .filter(x => x && x.sellerKey && x.invNum)
+      .map(x => ({
+        seller_key: String(x.sellerKey),
+        invoice_number: String(x.invNum),
+        payload: { ...x, savedAt: x.savedAt || Date.now() },
+        saved_at: new Date(Number(x.savedAt) || Date.now()).toISOString(),
+        updated_at: new Date().toISOString()
+      }));
+    if (rows.length) {
+      const { error } = await supabaseClient
+        .from('invoice_history')
+        .upsert(rows, { onConflict: 'seller_key,invoice_number', ignoreDuplicates: true });
+      if (error) throw error;
+    }
+    localStorage.setItem(marker, 'done');
+  }
+
+  async function saveInvoiceToHistory(data) {
     try {
-      const history = getInvoiceHistory();
-      const record = {...data, savedAt:Date.now()};
-      const existing = history.findIndex(x=>x.sellerKey===data.sellerKey && x.invNum===data.invNum);
-      if(existing>=0) history[existing]=record; else history.unshift(record);
-      localStorage.setItem('invoice_history_v1', JSON.stringify(history));
-    } catch(e) { alert('ذخیره تاریخچه انجام نشد؛ ممکن است حافظه مرورگر پر باشد.'); }
+      const record = { ...data, savedAt: Date.now() };
+      const now = new Date().toISOString();
+      const { error } = await supabaseClient
+        .from('invoice_history')
+        .upsert({
+          seller_key: String(data.sellerKey),
+          invoice_number: String(data.invNum),
+          payload: record,
+          saved_at: now,
+          updated_at: now
+        }, { onConflict: 'seller_key,invoice_number' });
+      if (error) throw error;
+      currentHistoryRows = await getInvoiceHistory();
+    } catch (e) {
+      console.error('Shared invoice history save failed:', e);
+      alert('ذخیره فاکتور در تاریخچه ابری انجام نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.');
+    }
   }
-  function showHistory() { document.getElementById('historySearch').value=''; renderHistory(); document.getElementById('historyModal').style.display='block'; }
-  function renderHistory() {
-    const list=document.getElementById('historyList'), query=(document.getElementById('historySearch').value||'').trim().toLowerCase();
-    const history=getInvoiceHistory().filter(x=>(x.seller||'').toLowerCase().includes(query)||(x.date||'').toLowerCase().includes(query));
-    if(!history.length){list.innerHTML='<p style="text-align:center;padding:20px;color:#64748b;">فاکتوری در تاریخچه پیدا نشد.</p>';return;}
-    list.innerHTML=history.map((x,i)=>`<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px"><strong>${escapeHistoryText(x.seller)} — ${escapeHistoryText(x.date)}</strong><div>شماره: ${escapeHistoryText(x.invNum||'-')} | مشتری: ${escapeHistoryText(x.buyer||'-')}</div><div style="font-weight:bold;color:#0f766e">${formatComma(x.grandTotal||0)} تومان</div><div style="display:flex;gap:8px"><button onclick="loadHistoryInvoice(${i})" style="flex:1;padding:9px;border:0;border-radius:8px;background:#0f766e;color:white">بازکردن</button><button onclick="deleteHistoryInvoice('${encodeURIComponent(x.sellerKey+'|'+x.invNum)}')" style="padding:9px;border:0;border-radius:8px;background:#dc2626;color:white">حذف</button></div></div>`).join('');
+
+  async function showHistory() {
+    document.getElementById('historySearch').value = '';
+    document.getElementById('historyModal').style.display = 'block';
+    await renderHistory();
   }
-  function escapeHistoryText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function deleteHistoryInvoice(encoded){const [sellerKey,invNum]=decodeURIComponent(encoded).split('|');if(!confirm('این فاکتور از تاریخچه حذف شود؟'))return;localStorage.setItem('invoice_history_v1',JSON.stringify(getInvoiceHistory().filter(x=>!(x.sellerKey===sellerKey&&x.invNum===invNum))));renderHistory();}
-  function loadHistoryInvoice(index){const query=(document.getElementById('historySearch').value||'').trim().toLowerCase();const filtered=getInvoiceHistory().filter(x=>(x.seller||'').toLowerCase().includes(query)||(x.date||'').toLowerCase().includes(query));const x=filtered[index];if(!x)return;
-    document.getElementById('sellerSelect').value=x.sellerKey;onSellerChange();document.getElementById('documentType').value=x.documentType||'invoice';document.getElementById('includeStamp').checked=x.includeStamp!==false;document.getElementById('issueDate').value=x.date;document.getElementById('invoiceNumber').value=x.invNum;document.getElementById('buyerName').value=x.buyer||'';document.getElementById('buyerPhone').value=x.phone==='-'?'':(x.phone||'');document.getElementById('discountInput').value=formatComma(x.discount||0);
-    document.getElementById('itemsContainer').innerHTML='';(x.items||[]).forEach(it=>addItem(it.desc,it.qty,it.price,it.unit||'عدد'));if(!(x.items||[]).length)addItem();calculateAll();document.getElementById('historyModal').style.display='none';openPreview();
+
+  async function renderHistory() {
+    const list = document.getElementById('historyList');
+    const query = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+    try {
+      currentHistoryRows = await getInvoiceHistory();
+      const history = currentHistoryRows.filter(x =>
+        (x.seller || '').toLowerCase().includes(query) ||
+        (x.date || '').toLowerCase().includes(query) ||
+        (x.buyer || '').toLowerCase().includes(query) ||
+        String(x.invNum || '').toLowerCase().includes(query)
+      );
+      if (!history.length) {
+        list.innerHTML = '<p style="text-align:center;padding:20px;color:#64748b;">فاکتوری در تاریخچه مشترک پیدا نشد.</p>';
+        return;
+      }
+      list.innerHTML = history.map((x, i) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px"><strong>${escapeHistoryText(x.seller)} — ${escapeHistoryText(x.date)}</strong><div>شماره: ${escapeHistoryText(x.invNum || '-')} | مشتری: ${escapeHistoryText(x.buyer || '-')}</div><div style="font-weight:bold;color:#0f766e">${formatComma(x.grandTotal || 0)} تومان</div><div style="display:flex;gap:8px"><button onclick="loadHistoryInvoice(${i})" style="flex:1;padding:9px;border:0;border-radius:8px;background:#0f766e;color:white">بازکردن</button><button onclick="deleteHistoryInvoice('${encodeURIComponent(JSON.stringify([x.sellerKey, x.invNum]))}')" style="padding:9px;border:0;border-radius:8px;background:#dc2626;color:white">حذف</button></div></div>`).join('');
+    } catch (e) {
+      console.error('Shared invoice history load failed:', e);
+      list.innerHTML = '<p style="text-align:center;padding:20px;color:#b91c1c;">دریافت تاریخچهٔ مشترک ناموفق بود. اتصال اینترنت را بررسی کنید.</p>';
+    }
+  }
+
+  function escapeHistoryText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  async function deleteHistoryInvoice(encoded) {
+    const [sellerKey, invNum] = JSON.parse(decodeURIComponent(encoded));
+    if (!confirm('این فاکتور از تاریخچهٔ مشترک برای همه حذف شود؟')) return;
+    const { error } = await supabaseClient
+      .from('invoice_history')
+      .delete()
+      .eq('seller_key', String(sellerKey))
+      .eq('invoice_number', String(invNum));
+    if (error) {
+      alert('حذف فاکتور از تاریخچهٔ مشترک انجام نشد.');
+      console.error(error);
+      return;
+    }
+    await renderHistory();
+  }
+
+  async function loadHistoryInvoice(index) {
+    const query = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+    const filtered = currentHistoryRows.filter(x =>
+      (x.seller || '').toLowerCase().includes(query) ||
+      (x.date || '').toLowerCase().includes(query) ||
+      (x.buyer || '').toLowerCase().includes(query) ||
+      String(x.invNum || '').toLowerCase().includes(query)
+    );
+    const x = filtered[index];
+    if (!x) return;
+    document.getElementById('sellerSelect').value = x.sellerKey;
+    onSellerChange();
+    document.getElementById('documentType').value = x.documentType || 'invoice';
+    document.getElementById('includeStamp').checked = x.includeStamp !== false;
+    document.getElementById('issueDate').value = x.date;
+    document.getElementById('invoiceNumber').value = x.invNum;
+    document.getElementById('buyerName').value = x.buyer || '';
+    document.getElementById('buyerPhone').value = x.phone === '-' ? '' : (x.phone || '');
+    document.getElementById('discountInput').value = formatComma(x.discount || 0);
+    document.getElementById('itemsContainer').innerHTML = '';
+    (x.items || []).forEach(it => addItem(it.desc, it.qty, it.price, it.unit || 'عدد'));
+    if (!(x.items || []).length) addItem();
+    calculateAll();
+    document.getElementById('historyModal').style.display = 'none';
+    await openPreview();
   }
 
   function closePreview() {
@@ -1166,7 +1297,7 @@
     pdf.save(`Factor-${invNum}.pdf`);
   }
 
-  window.onload = function() {
+  window.onload = async function() {
     try {
       const savedKey = localStorage.getItem('selected_seller_key');
       if (savedKey && SELLERS[savedKey]) {
@@ -1179,6 +1310,7 @@
     document.getElementById('issueDate').value = today;
     syncInvoiceNumber();
     addItem();
+    await initializeSharedHistory();
   };
 </script>
 
