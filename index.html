@@ -1170,10 +1170,10 @@ body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
 
   function getFactorAppSessionId() {
     try {
-      let id = localStorage.getItem(FACTOR_APP_LOCK_SESSION_KEY);
+      let id = sessionStorage.getItem(FACTOR_APP_LOCK_SESSION_KEY);
       if (!id) {
         id = crypto.randomUUID();
-        localStorage.setItem(FACTOR_APP_LOCK_SESSION_KEY, id);
+        sessionStorage.setItem(FACTOR_APP_LOCK_SESSION_KEY, id);
       }
       return id;
     } catch (e) { return crypto.randomUUID(); }
