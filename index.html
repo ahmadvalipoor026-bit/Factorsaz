@@ -894,10 +894,6 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
 </head>
 <body>
 
-<div id="appAccessGate" class="app-access-gate" role="dialog" aria-modal="true" aria-labelledby="appAccessTitle">
-  <div class="app-access-panel"><div class="app-access-symbol" aria-hidden="true">⌛</div><h2 id="appAccessTitle">در حال بررسی دسترسی</h2><p id="appAccessMessage">لطفاً چند لحظه صبر کنید تا وضعیت استفاده از برنامه بررسی شود.</p><button id="appAccessRetry" type="button" onclick="retryFactorAppAccess()" style="display:none">بررسی دوباره</button></div>
-</div>
-
 <header>
   <button type="button" class="settings-open-btn" onclick="openAppearanceSettings()" aria-label="تنظیمات ظاهر">⚙️ تنظیمات ظاهر</button>
   <h1>فاکتور ساز سریع</h1>
@@ -1173,31 +1169,10 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8WXpNF2ZI38NkNTZAYjnew_3Ot34Fr-';
   let supabaseClient = null;
 
-  const FACTOR_APP_LOCK_SESSION_KEY = 'factorsaz_active_session_id_v1';
-  let factorAppSessionId = null, factorAppLockHeartbeat = null, factorAppLockRetry = null;
-  let factorAppStarted = false, factorAppLockOwned = false, factorAppRetryBusy = false;
-
-  function getFactorAppSessionId() {
-    try {
-      let id = sessionStorage.getItem(FACTOR_APP_LOCK_SESSION_KEY);
-      if (!id) {
-        id = crypto.randomUUID();
-        sessionStorage.setItem(FACTOR_APP_LOCK_SESSION_KEY, id);
-      }
-      return id;
-    } catch (e) { return crypto.randomUUID(); }
-  }
-  function showFactorAppGate(title, message, canRetry) {
-    const gate=document.getElementById('appAccessGate');
-    gate.style.display='flex';
-    document.getElementById('appAccessTitle').textContent=title;
-    document.getElementById('appAccessMessage').textContent=message;
-    document.getElementById('appAccessRetry').style.display=canRetry?'inline-block':'none';
-  }
+  let factorAppStarted = false;
   async function startInvoiceAppOnce() {
     if(factorAppStarted)return;
     factorAppStarted=true;
-    document.getElementById('appAccessGate').style.display='none';
     try {
       const savedKey=localStorage.getItem('selected_seller_key');
       if(savedKey&&SELLERS[savedKey])document.getElementById('sellerSelect').value=savedKey;
@@ -1208,88 +1183,6 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
     addItem();
     await initializeSharedHistory();
   }
-  async function tryAcquireFactorAppLock() {
-    if(!supabaseClient) {
-      if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('سرویس برنامه در دسترس نیست.');
-      supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-    }
-    const {data,error}=await supabaseClient.rpc('try_acquire_factor_app_lock',{p_session_id:factorAppSessionId});
-    if(error)throw error;
-    return data;
-  }
-  function startFactorAppLockHeartbeat() {
-    clearInterval(factorAppLockHeartbeat);
-    factorAppLockHeartbeat=setInterval(async()=>{
-      if(!factorAppLockOwned)return;
-      try {
-        const {data,error}=await supabaseClient.rpc('try_acquire_factor_app_lock',{p_session_id:factorAppSessionId});
-        if(error||!data||data.acquired!==true) {
-          factorAppLockOwned=false;
-          clearInterval(factorAppLockHeartbeat);
-          factorAppLockHeartbeat=null;
-          showFactorAppGate('دسترسی برنامه متوقف شد','ارتباط نشست شما با سرور قطع شده یا دسترسی به نشست دیگری رسیده است. برای ورود دوباره کمی صبر کنید.',true);
-          beginFactorAppLockRetry();
-        }
-      } catch(e){
-        console.warn('App lock heartbeat failed:',e);
-        factorAppLockOwned=false;
-        clearInterval(factorAppLockHeartbeat);
-        factorAppLockHeartbeat=null;
-        showFactorAppGate('ارتباط با سرور قطع شد','برای جلوگیری از استفاده هم‌زمان، تا زمان تأیید دوباره دسترسی، برنامه موقتاً قفل شده است.',true);
-        beginFactorAppLockRetry();
-      }
-    },8000);
-  }
-  async function retryFactorAppAccess() {
-    if(factorAppRetryBusy||factorAppLockOwned)return;
-    factorAppRetryBusy=true;
-    const button=document.getElementById('appAccessRetry');
-    if(button)button.disabled=true;
-    try {
-      const result=await tryAcquireFactorAppLock();
-      if(result&&result.acquired===true) {
-        factorAppLockOwned=true;
-        clearInterval(factorAppLockRetry);factorAppLockRetry=null;
-        startFactorAppLockHeartbeat();
-        await startInvoiceAppOnce();
-      } else {
-        showFactorAppGate('برنامه در حال استفاده است','یک نفر در حال استفاده از این برنامه است. لطفاً منتظر بمانید؛ به‌محض آزاد شدن برنامه می‌توانید وارد شوید.',true);
-      }
-    } catch(e) {
-      console.error('App access check failed:',e);
-      showFactorAppGate('بررسی دسترسی ناموفق بود','اتصال به سرور برقرار نشد. برای جلوگیری از ورود هم‌زمان، تا زمان بررسی دوباره امکان ورود وجود ندارد.',true);
-    } finally {
-      factorAppRetryBusy=false;
-      if(button)button.disabled=false;
-    }
-  }
-  function beginFactorAppLockRetry() {
-    if(factorAppLockRetry)return;
-    factorAppLockRetry=setInterval(retryFactorAppAccess,5000);
-  }
-  async function initializeFactorAppAccess() {
-    factorAppSessionId=getFactorAppSessionId();
-    showFactorAppGate('در حال بررسی دسترسی','لطفاً چند لحظه صبر کنید تا وضعیت استفاده از برنامه بررسی شود.',false);
-    await retryFactorAppAccess();
-    if(!factorAppLockOwned)beginFactorAppLockRetry();
-  }
-  function releaseFactorAppLockOnExit() {
-    if(!factorAppLockOwned||!factorAppSessionId)return;
-    factorAppLockOwned=false;
-    clearInterval(factorAppLockHeartbeat);
-    factorAppLockHeartbeat=null;
-    try {
-      fetch(SUPABASE_URL+'/rest/v1/rpc/release_factor_app_lock',{
-        method:'POST',keepalive:true,
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY},
-        body:JSON.stringify({p_session_id:factorAppSessionId})
-      }).catch(()=>{});
-    } catch(e){}
-  }
-  // Browser shutdown events are best-effort; the server-side lease is the fallback.
-  window.addEventListener('pagehide',releaseFactorAppLockOnExit);
-  window.addEventListener('beforeunload',releaseFactorAppLockOnExit);
-  document.addEventListener('freeze',releaseFactorAppLockOnExit);
 
   async function initializeSharedHistory() {
     try {
@@ -1454,7 +1347,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       const swCode = `
-        const CACHE_NAME = 'factor-saz-v8';
+        const CACHE_NAME = 'factor-saz-v9';
         self.addEventListener('install', event => {
           self.skipWaiting();
         });
@@ -1916,10 +1809,10 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
   async function getInvoiceHistory() {
     const { data, error } = await supabaseClient
       .from('invoice_history')
-      .select('payload')
+      .select('id,payload')
       .order('saved_at', { ascending: false });
     if (error) throw error;
-    return (data || []).map(row => row.payload);
+    return (data || []).map(row => ({ ...row.payload, _recordId: row.id }));
   }
 
   async function migrateLegacyHistory() {
@@ -1939,7 +1832,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
     if (rows.length) {
       const { error } = await supabaseClient
         .from('invoice_history')
-        .upsert(rows, { onConflict: 'seller_key,invoice_number', ignoreDuplicates: true });
+        .insert(rows);
       if (error) throw error;
     }
     localStorage.setItem(marker, 'done');
@@ -1951,13 +1844,13 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
       const now = new Date().toISOString();
       const { error } = await supabaseClient
         .from('invoice_history')
-        .upsert({
+        .insert({
           seller_key: String(data.sellerKey),
           invoice_number: String(data.invNum),
           payload: record,
           saved_at: now,
           updated_at: now
-        }, { onConflict: 'seller_key,invoice_number' });
+        });
       if (error) throw error;
       currentHistoryRows = await getInvoiceHistory();
     } catch (e) {
@@ -1987,7 +1880,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
         list.innerHTML = '<p style="text-align:center;padding:20px;color:#64748b;">فاکتوری در تاریخچه مشترک پیدا نشد.</p>';
         return;
       }
-      list.innerHTML = history.map((x, i) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px"><strong>${escapeHistoryText(x.seller)} — ${escapeHistoryText(x.date)}</strong><div>شماره: ${escapeHistoryText(x.invNum || '-')} | مشتری: ${escapeHistoryText(x.buyer || '-')}</div><div style="font-weight:bold;color:#0f766e">${formatComma(x.grandTotal || 0)} تومان</div><div style="display:flex;gap:8px"><button onclick="loadHistoryInvoice(${i})" style="flex:1;padding:9px;border:0;border-radius:8px;background:#0f766e;color:white">بازکردن</button><button onclick="deleteHistoryInvoice('${encodeURIComponent(JSON.stringify([x.sellerKey, x.invNum]))}')" style="padding:9px;border:0;border-radius:8px;background:#dc2626;color:white">حذف</button></div></div>`).join('');
+      list.innerHTML = history.map((x, i) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px"><strong>${escapeHistoryText(x.seller)} — ${escapeHistoryText(x.date)}</strong><div>شماره: ${escapeHistoryText(x.invNum || '-')} | مشتری: ${escapeHistoryText(x.buyer || '-')}</div><div style="font-weight:bold;color:#0f766e">${formatComma(x.grandTotal || 0)} تومان</div><div style="display:flex;gap:8px"><button onclick="loadHistoryInvoice(${i})" style="flex:1;padding:9px;border:0;border-radius:8px;background:#0f766e;color:white">بازکردن</button><button onclick="deleteHistoryInvoice('${encodeURIComponent(x._recordId || '')}')" style="padding:9px;border:0;border-radius:8px;background:#dc2626;color:white">حذف</button></div></div>`).join('');
     } catch (e) {
       console.error('Shared invoice history load failed:', e);
       list.innerHTML = '<p style="text-align:center;padding:20px;color:#b91c1c;">دریافت تاریخچهٔ مشترک ناموفق بود. اتصال اینترنت را بررسی کنید.</p>';
@@ -1999,13 +1892,12 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
   }
 
   async function deleteHistoryInvoice(encoded) {
-    const [sellerKey, invNum] = JSON.parse(decodeURIComponent(encoded));
-    if (!confirm('این فاکتور از تاریخچهٔ مشترک برای همه حذف شود؟')) return;
+    const recordId = decodeURIComponent(encoded);
+    if (!recordId || !confirm('این فاکتور از تاریخچهٔ مشترک برای همه حذف شود؟')) return;
     const { error } = await supabaseClient
       .from('invoice_history')
       .delete()
-      .eq('seller_key', String(sellerKey))
-      .eq('invoice_number', String(invNum));
+      .eq('id', recordId);
     if (error) {
       alert('حذف فاکتور از تاریخچهٔ مشترک انجام نشد.');
       console.error(error);
@@ -2220,7 +2112,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
     setAppearanceFontSize(savedFont);
   })();
 
-  window.onload = async function() { await initializeFactorAppAccess(); };
+  window.onload = async function() { await startInvoiceAppOnce(); };
 </script>
 
 </body>
