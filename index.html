@@ -1432,12 +1432,16 @@ body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       const swCode = `
-        const CACHE_NAME = 'factor-saz-v4';
+        const CACHE_NAME = 'factor-saz-v5';
         self.addEventListener('install', event => {
           self.skipWaiting();
         });
         self.addEventListener('activate', event => {
-          event.waitUntil(clients.claim());
+          event.waitUntil((async () => {
+            const names = await caches.keys();
+            await Promise.all(names.filter(name => name.startsWith('factor-saz-') && name !== CACHE_NAME).map(name => caches.delete(name)));
+            await clients.claim();
+          })());
         });
         self.addEventListener('fetch', event => {
           event.respondWith(
