@@ -801,6 +801,56 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
     @media(min-width:700px){
       .bottom-bar{grid-template-columns:minmax(150px,220px) minmax(260px,420px)}
     }
+
+/* Theme-specific layout systems: intentionally different composition, not color-only */
+body.theme-minimal .container{max-width:760px;padding-left:12px;padding-right:12px}
+body.theme-minimal .container>.card{padding:15px 16px;margin:0 0 12px;border:0;border-radius:10px;border-right:4px solid #315f91;background:#fff;box-shadow:0 1px 5px rgba(36,59,83,.06)}
+body.theme-minimal .container>.card .card-title{display:flex;justify-content:flex-start;text-align:right;font-size:.94rem;padding:0 0 9px;margin-bottom:12px;border-bottom:1px solid #e8edf2}
+body.theme-minimal .container>.card .form-group{margin-bottom:10px}
+body.theme-minimal .container input:not([type=checkbox]),body.theme-minimal .container select{border:0;border-bottom:1px solid #cbd5e0;border-radius:3px;background:#f7f9fb;box-shadow:none;min-height:40px}
+body.theme-minimal .container .item-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px dashed #cbd5e0;background:#f8fafc}
+body.theme-minimal .bottom-bar{background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -4px 16px rgba(36,59,83,.06);padding:10px 14px}
+body.theme-minimal .bottom-bar .btn-main{border-radius:8px!important;box-shadow:none!important}
+body.theme-business .container{max-width:1080px;padding-left:18px;padding-right:18px}
+body.theme-business .container>.card{display:flow-root;padding:20px 22px;margin-bottom:18px;border:1px solid #cbd8e4;border-top:4px solid #173b63;border-radius:8px;background:#fff;box-shadow:0 3px 9px rgba(23,59,99,.07)}
+body.theme-business .container>.card .card-title{display:flex;align-items:center;justify-content:space-between;text-align:right;padding:0 0 13px;margin-bottom:16px;border-bottom:2px solid #dce6ef;color:#173b63;font-size:1.02rem}
+body.theme-business .container>.card:first-of-type .row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+body.theme-business .container .form-group label{font-weight:800;color:#29445b}
+body.theme-business .container input:not([type=checkbox]),body.theme-business .container select{border:1px solid #b9c9d8;border-radius:6px;background:#f8fafc;min-height:44px}
+body.theme-business .container .item-box{border:1px solid #cbd8e4;border-right:5px solid #8aa5ba;border-radius:6px;background:#f5f8fb;padding:14px}
+body.theme-business .bottom-bar{justify-content:center;background:#eaf0f6;border-top:1px solid #cbd8e4;padding:12px 18px}
+body.theme-business .bottom-bar .btn-main{min-height:48px;border-radius:6px!important;letter-spacing:.1px}
+body.theme-luxury .container{max-width:900px;padding-left:16px;padding-right:16px}
+body.theme-luxury .container>.card{padding:23px 21px;margin:0 0 20px;border:1px solid #e6d9ca;border-radius:22px;background:linear-gradient(145deg,#fffdfa,#fcf8f2);box-shadow:0 12px 30px rgba(73,54,79,.09)}
+body.theme-luxury .container>.card .card-title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding-bottom:15px;margin-bottom:18px;border-bottom:1px solid #eadfD2;color:#57445c;font-size:1.08rem}
+body.theme-luxury .container>.card .card-title>span:first-child:before{content:"✦";display:grid;place-items:center;width:39px;height:39px;margin:auto;border-radius:50%;background:linear-gradient(135deg,#9a7045,#57445c);color:white}
+body.theme-luxury .container .form-group{margin-bottom:17px}
+body.theme-luxury .container .form-group>label:first-child{display:block;margin-bottom:7px;color:#59475b;font-weight:750}
+body.theme-luxury .container input:not([type=checkbox]),body.theme-luxury .container select{border:1px solid #e5d8ca;border-radius:13px;background:#fffdfa;min-height:49px;padding:12px 14px}
+body.theme-luxury .container .item-box{border:1px solid #e9ded1;border-radius:17px;background:#fcf8f2;padding:16px;box-shadow:inset 0 1px 0 #fff}
+body.theme-luxury .bottom-bar{background:rgba(48,38,56,.97);border:1px solid rgba(198,164,119,.4);border-radius:22px 22px 0 0;padding:13px 16px;gap:13px!important}
+body.theme-luxury .bottom-bar .btn-main{min-height:54px;border-radius:17px!important;box-shadow:0 5px 13px rgba(0,0,0,.13)}
+/* In-app confirmation dialog follows the active appearance theme */
+.reset-confirm-overlay{z-index:11000!important;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(5px)}
+.reset-confirm-dialog{width:min(100%,390px);padding:24px 22px 20px;border-radius:18px;background:var(--bg,#f4f6fa);color:var(--text,#172b3f);border:1px solid var(--border,#dbe3eb);box-shadow:0 22px 65px rgba(0,0,0,.25);text-align:center;animation:resetDialogIn .18s ease-out}
+.reset-confirm-icon{width:44px;height:44px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--primary-light,#eaf2f8);color:var(--primary,#173b63);font-size:24px;font-weight:900}
+.reset-confirm-dialog h3{margin:0 0 9px;color:var(--primary,#173b63);font-size:1.05rem}
+.reset-confirm-dialog p{margin:0;color:var(--muted,#64748b);font-size:.88rem;line-height:1.9}
+.reset-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.reset-confirm-actions button{min-height:45px;border-radius:11px;border:1px solid var(--border,#dbe3eb);font:inherit;font-weight:800;cursor:pointer}
+.reset-confirm-cancel{background:transparent;color:var(--text,#172b3f)}
+.reset-confirm-accept{background:var(--primary,#173b63);border-color:var(--primary,#173b63)!important;color:white}
+body.theme-minimal .reset-confirm-dialog{border-radius:12px;box-shadow:0 14px 40px rgba(36,59,83,.18)}
+body.theme-minimal .reset-confirm-icon{border-radius:10px}
+body.theme-business .reset-confirm-dialog{border-radius:8px;border-top:5px solid var(--primary)}
+body.theme-business .reset-confirm-actions button{border-radius:6px}
+body.theme-luxury .reset-confirm-dialog{border-radius:24px;background:linear-gradient(145deg,#fffdfa,#f7efe5);border-color:#e5d5c2;box-shadow:0 24px 70px rgba(48,38,56,.3)}
+body.theme-luxury .reset-confirm-icon{background:linear-gradient(135deg,#9a7045,#57445c);color:white;border-radius:50%}
+body.theme-luxury .reset-confirm-accept{background:linear-gradient(120deg,#57445c,#9a7045);border:0!important;border-radius:15px}
+body.theme-luxury .reset-confirm-cancel{border-radius:15px;border-color:#e5d8ca;background:#fffaf4}
+@keyframes resetDialogIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){body.theme-business .container{padding-left:10px;padding-right:10px}body.theme-business .container>.card{padding:15px 13px}body.theme-luxury .container>.card{padding:18px 14px}body.theme-minimal .container .item-box{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -971,7 +1021,7 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
 
 <!-- نوار دکمه‌های پایین -->
 <div class="bottom-bar">
-  <button type="button" class="btn-main btn-reset" onclick="resetForm()">پاک کردن</button>
+  <button type="button" class="btn-main btn-reset" onclick="openResetConfirmation()">پاک کردن</button>
   <button type="button" class="btn-main btn-preview" onclick="openPreview()">📄 مشاهده و ارسال فاکتور</button>
 </div>
 
@@ -1065,6 +1115,18 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
     <input id="historySearch" type="text" placeholder="جستجو نام فروشنده یا تاریخ..." oninput="renderHistory()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;" />
     <div id="historyList"></div>
     <button class="btn-main" style="background:#64748b;margin-top:12px;width:100%;" onclick="document.getElementById('historyModal').style.display='none'">بستن</button>
+  </div>
+</div>
+
+<div class="modal-overlay reset-confirm-overlay" id="resetConfirmModal" style="display:none;" role="presentation" onclick="if(event.target===this)closeResetConfirmation()">
+  <div class="reset-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="resetConfirmTitle" aria-describedby="resetConfirmText">
+    <div class="reset-confirm-icon" aria-hidden="true">!</div>
+    <h3 id="resetConfirmTitle">پاک کردن اطلاعات فاکتور؟</h3>
+    <p id="resetConfirmText">آیا مطمئن هستید؟ تمام اطلاعات واردشده در فرم فعلی پاک می‌شود.</p>
+    <div class="reset-confirm-actions">
+      <button type="button" class="reset-confirm-cancel" id="cancelResetButton" onclick="closeResetConfirmation()">انصراف</button>
+      <button type="button" class="reset-confirm-accept" onclick="confirmResetForm()">بله، پاک شود</button>
+    </div>
   </div>
 </div>
 
@@ -1542,8 +1604,29 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
     document.getElementById('grandTotalDisplay').textContent = formatComma(grandTotal) + ' تومان';
   }
 
+  function openResetConfirmation() {
+    const modal = document.getElementById('resetConfirmModal');
+    if (modal) {
+      modal.style.display = 'flex';
+      document.getElementById('cancelResetButton')?.focus();
+    }
+  }
+
+  function closeResetConfirmation() {
+    const modal = document.getElementById('resetConfirmModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function confirmResetForm() {
+    closeResetConfirmation();
+    clearInvoiceForm();
+  }
+
   function resetForm() {
-    if (!confirm('آیا مطمئن هستید که فرم فعلی فاکتور پاک شود؟ اطلاعات واردشده در فرم حذف خواهند شد.')) return;
+    openResetConfirmation();
+  }
+
+  function clearInvoiceForm() {
     document.getElementById('buyerName').value = '';
     document.getElementById('buyerPhone').value = '';
     document.getElementById('discountInput').value = '';
