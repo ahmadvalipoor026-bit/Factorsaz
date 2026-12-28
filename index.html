@@ -1221,7 +1221,14 @@ body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
           showFactorAppGate('دسترسی برنامه متوقف شد','ارتباط نشست شما با سرور قطع شده یا دسترسی به نشست دیگری رسیده است. برای ورود دوباره کمی صبر کنید.',true);
           beginFactorAppLockRetry();
         }
-      } catch(e){console.warn('App lock heartbeat failed:',e);}
+      } catch(e){
+        console.warn('App lock heartbeat failed:',e);
+        factorAppLockOwned=false;
+        clearInterval(factorAppLockHeartbeat);
+        factorAppLockHeartbeat=null;
+        showFactorAppGate('ارتباط با سرور قطع شد','برای جلوگیری از استفاده هم‌زمان، تا زمان تأیید دوباره دسترسی، برنامه موقتاً قفل شده است.',true);
+        beginFactorAppLockRetry();
+      }
     },15000);
   }
   async function retryFactorAppAccess() {
