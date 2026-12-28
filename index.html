@@ -1238,7 +1238,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
         showFactorAppGate('ارتباط با سرور قطع شد','برای جلوگیری از استفاده هم‌زمان، تا زمان تأیید دوباره دسترسی، برنامه موقتاً قفل شده است.',true);
         beginFactorAppLockRetry();
       }
-    },15000);
+    },8000);
   }
   async function retryFactorAppAccess() {
     if(factorAppRetryBusy||factorAppLockOwned)return;
@@ -1265,7 +1265,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
   }
   function beginFactorAppLockRetry() {
     if(factorAppLockRetry)return;
-    factorAppLockRetry=setInterval(retryFactorAppAccess,10000);
+    factorAppLockRetry=setInterval(retryFactorAppAccess,5000);
   }
   async function initializeFactorAppAccess() {
     factorAppSessionId=getFactorAppSessionId();
@@ -1275,15 +1275,21 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
   }
   function releaseFactorAppLockOnExit() {
     if(!factorAppLockOwned||!factorAppSessionId)return;
+    factorAppLockOwned=false;
+    clearInterval(factorAppLockHeartbeat);
+    factorAppLockHeartbeat=null;
     try {
       fetch(SUPABASE_URL+'/rest/v1/rpc/release_factor_app_lock',{
         method:'POST',keepalive:true,
         headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY},
         body:JSON.stringify({p_session_id:factorAppSessionId})
-      });
+      }).catch(()=>{});
     } catch(e){}
   }
+  // Browser shutdown events are best-effort; the server-side lease is the fallback.
   window.addEventListener('pagehide',releaseFactorAppLockOnExit);
+  window.addEventListener('beforeunload',releaseFactorAppLockOnExit);
+  document.addEventListener('freeze',releaseFactorAppLockOnExit);
 
   async function initializeSharedHistory() {
     try {
@@ -1448,7 +1454,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       const swCode = `
-        const CACHE_NAME = 'factor-saz-v7';
+        const CACHE_NAME = 'factor-saz-v8';
         self.addEventListener('install', event => {
           self.skipWaiting();
         });
