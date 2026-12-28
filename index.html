@@ -1677,6 +1677,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
   }
 
   function clearInvoiceForm() {
+    currentInvoiceRecordId = createInvoiceRecordId();
     document.getElementById('buyerName').value = '';
     document.getElementById('buyerPhone').value = '';
     document.getElementById('discountInput').value = '';
@@ -1798,13 +1799,22 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
 
     document.getElementById('p-discountRow').style.display = discount > 0 ? 'flex' : 'none';
 
-    await saveInvoiceToHistory({sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
+    await saveInvoiceToHistory({recordId:currentInvoiceRecordId, sellerKey:key, seller, sellerPhone, sellerStamp: sellerObj.stamp || '', date:dateVal, invNum, buyer, phone, discount, documentType, includeStamp, items:Array.from(boxes).map(box=>({desc:box.querySelector('.item-desc').value, qty:box.querySelector('.item-qty').value, unit:box.querySelector('.item-unit').value, price:box.querySelector('.item-price').value})), subTotal, grandTotal});
     document.getElementById('previewModal').style.display = 'block';
   }
 
 
   let currentHistoryRows = [];
   let sharedHistoryChannel = null;
+  function createInvoiceRecordId() {
+    return (window.crypto && typeof crypto.randomUUID === 'function')
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+        });
+  }
+  let currentInvoiceRecordId = createInvoiceRecordId();
 
   async function getInvoiceHistory() {
     const { data, error } = await supabaseClient
@@ -1844,13 +1854,14 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
       const now = new Date().toISOString();
       const { error } = await supabaseClient
         .from('invoice_history')
-        .insert({
+        .upsert({
+          id: data.recordId || currentInvoiceRecordId,
           seller_key: String(data.sellerKey),
           invoice_number: String(data.invNum),
           payload: record,
           saved_at: now,
           updated_at: now
-        });
+        }, { onConflict: 'id' });
       if (error) throw error;
       currentHistoryRows = await getInvoiceHistory();
     } catch (e) {
@@ -1916,6 +1927,7 @@ body.theme-business .container .card-title{border-bottom:2.5px solid #526b86!imp
     );
     const x = filtered[index];
     if (!x) return;
+    currentInvoiceRecordId = x._recordId || createInvoiceRecordId();
     document.getElementById('sellerSelect').value = x.sellerKey;
     if (x.sellerKey === 'manual') {
       const profile = getManualSeller();
