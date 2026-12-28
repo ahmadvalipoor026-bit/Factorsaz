@@ -874,9 +874,20 @@ body.theme-business .form-group textarea{
   box-shadow:inset 0 1px 2px rgba(31,63,91,.035),0 0 7px rgba(105,158,201,.09);
 }
 body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
+
+/* Single-user live access gate */
+.app-access-gate{position:fixed;inset:0;z-index:30000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,29,47,.70);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.app-access-panel{width:min(100%,390px);padding:30px 24px;text-align:center;background:#fff;border:1px solid #9eb4c9;border-top:5px solid #173b63;border-radius:16px;box-shadow:0 18px 55px rgba(0,0,0,.24),0 0 28px rgba(112,174,220,.22)}
+.app-access-symbol{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:#e8f1f8;color:#173b63;font-size:30px}
+.app-access-panel h2{margin:0 0 10px;color:#173b63;font-size:1.15rem}.app-access-panel p{margin:0;color:#52677b;line-height:2;font-size:.92rem}
+.app-access-panel button{margin-top:18px;padding:11px 22px;border:0;border-radius:8px;background:#173b63;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
+
+<div id="appAccessGate" class="app-access-gate" role="dialog" aria-modal="true" aria-labelledby="appAccessTitle">
+  <div class="app-access-panel"><div class="app-access-symbol" aria-hidden="true">⌛</div><h2 id="appAccessTitle">در حال بررسی دسترسی</h2><p id="appAccessMessage">لطفاً چند لحظه صبر کنید تا وضعیت استفاده از برنامه بررسی شود.</p><button id="appAccessRetry" type="button" onclick="retryFactorAppAccess()" style="display:none">بررسی دوباره</button></div>
+</div>
 
 <header>
   <button type="button" class="settings-open-btn" onclick="openAppearanceSettings()" aria-label="تنظیمات ظاهر">⚙️ تنظیمات ظاهر</button>
@@ -1152,6 +1163,111 @@ body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
   const SUPABASE_URL = 'https://mojdmyqjyetqpinkjxcn.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8WXpNF2ZI38NkNTZAYjnew_3Ot34Fr-';
   let supabaseClient = null;
+
+  const FACTOR_APP_LOCK_SESSION_KEY = 'factorsaz_active_session_id_v1';
+  let factorAppSessionId = null, factorAppLockHeartbeat = null, factorAppLockRetry = null;
+  let factorAppStarted = false, factorAppLockOwned = false, factorAppRetryBusy = false;
+
+  function getFactorAppSessionId() {
+    try {
+      let id = localStorage.getItem(FACTOR_APP_LOCK_SESSION_KEY);
+      if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem(FACTOR_APP_LOCK_SESSION_KEY, id);
+      }
+      return id;
+    } catch (e) { return crypto.randomUUID(); }
+  }
+  function showFactorAppGate(title, message, canRetry) {
+    const gate=document.getElementById('appAccessGate');
+    gate.style.display='flex';
+    document.getElementById('appAccessTitle').textContent=title;
+    document.getElementById('appAccessMessage').textContent=message;
+    document.getElementById('appAccessRetry').style.display=canRetry?'inline-block':'none';
+  }
+  async function startInvoiceAppOnce() {
+    if(factorAppStarted)return;
+    factorAppStarted=true;
+    document.getElementById('appAccessGate').style.display='none';
+    try {
+      const savedKey=localStorage.getItem('selected_seller_key');
+      if(savedKey&&SELLERS[savedKey])document.getElementById('sellerSelect').value=savedKey;
+    } catch(e){}
+    onSellerChange();
+    document.getElementById('issueDate').value=getTodayJalali();
+    syncInvoiceNumber();
+    addItem();
+    await initializeSharedHistory();
+  }
+  async function tryAcquireFactorAppLock() {
+    if(!supabaseClient) {
+      if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('سرویس برنامه در دسترس نیست.');
+      supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    }
+    const {data,error}=await supabaseClient.rpc('try_acquire_factor_app_lock',{p_session_id:factorAppSessionId});
+    if(error)throw error;
+    return data;
+  }
+  function startFactorAppLockHeartbeat() {
+    clearInterval(factorAppLockHeartbeat);
+    factorAppLockHeartbeat=setInterval(async()=>{
+      if(!factorAppLockOwned)return;
+      try {
+        const {data,error}=await supabaseClient.rpc('try_acquire_factor_app_lock',{p_session_id:factorAppSessionId});
+        if(error||!data||data.acquired!==true) {
+          factorAppLockOwned=false;
+          clearInterval(factorAppLockHeartbeat);
+          factorAppLockHeartbeat=null;
+          showFactorAppGate('دسترسی برنامه متوقف شد','ارتباط نشست شما با سرور قطع شده یا دسترسی به نشست دیگری رسیده است. برای ورود دوباره کمی صبر کنید.',true);
+          beginFactorAppLockRetry();
+        }
+      } catch(e){console.warn('App lock heartbeat failed:',e);}
+    },15000);
+  }
+  async function retryFactorAppAccess() {
+    if(factorAppRetryBusy||factorAppLockOwned)return;
+    factorAppRetryBusy=true;
+    const button=document.getElementById('appAccessRetry');
+    if(button)button.disabled=true;
+    try {
+      const result=await tryAcquireFactorAppLock();
+      if(result&&result.acquired===true) {
+        factorAppLockOwned=true;
+        clearInterval(factorAppLockRetry);factorAppLockRetry=null;
+        startFactorAppLockHeartbeat();
+        await startInvoiceAppOnce();
+      } else {
+        showFactorAppGate('برنامه در حال استفاده است','یک نفر در حال استفاده از این برنامه است. لطفاً منتظر بمانید؛ به‌محض آزاد شدن برنامه می‌توانید وارد شوید.',true);
+      }
+    } catch(e) {
+      console.error('App access check failed:',e);
+      showFactorAppGate('بررسی دسترسی ناموفق بود','اتصال به سرور برقرار نشد. برای جلوگیری از ورود هم‌زمان، تا زمان بررسی دوباره امکان ورود وجود ندارد.',true);
+    } finally {
+      factorAppRetryBusy=false;
+      if(button)button.disabled=false;
+    }
+  }
+  function beginFactorAppLockRetry() {
+    if(factorAppLockRetry)return;
+    factorAppLockRetry=setInterval(retryFactorAppAccess,10000);
+  }
+  async function initializeFactorAppAccess() {
+    factorAppSessionId=getFactorAppSessionId();
+    showFactorAppGate('در حال بررسی دسترسی','لطفاً چند لحظه صبر کنید تا وضعیت استفاده از برنامه بررسی شود.',false);
+    await retryFactorAppAccess();
+    if(!factorAppLockOwned)beginFactorAppLockRetry();
+  }
+  function releaseFactorAppLockOnExit() {
+    if(!factorAppLockOwned||!factorAppSessionId)return;
+    try {
+      fetch(SUPABASE_URL+'/rest/v1/rpc/release_factor_app_lock',{
+        method:'POST',keepalive:true,
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY},
+        body:JSON.stringify({p_session_id:factorAppSessionId})
+      });
+    } catch(e){}
+  }
+  window.addEventListener('pagehide',releaseFactorAppLockOnExit);
 
   async function initializeSharedHistory() {
     try {
@@ -2078,21 +2194,7 @@ body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
     setAppearanceFontSize(savedFont);
   })();
 
-  window.onload = async function() {
-    try {
-      const savedKey = localStorage.getItem('selected_seller_key');
-      if (savedKey && SELLERS[savedKey]) {
-        document.getElementById('sellerSelect').value = savedKey;
-      }
-    } catch (e) {}
-    onSellerChange();
-
-    const today = getTodayJalali();
-    document.getElementById('issueDate').value = today;
-    syncInvoiceNumber();
-    addItem();
-    await initializeSharedHistory();
-  };
+  window.onload = async function() { await initializeFactorAppAccess(); };
 </script>
 
 </body>
