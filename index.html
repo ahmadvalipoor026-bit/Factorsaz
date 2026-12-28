@@ -851,6 +851,29 @@ body.theme-luxury .reset-confirm-cancel{border-radius:15px;border-color:#e5d8ca;
 @keyframes resetDialogIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){body.theme-business .container{padding-left:10px;padding-right:10px}body.theme-business .container>.card{padding:15px 13px}body.theme-luxury .container>.card{padding:18px 14px}body.theme-minimal .container .item-box{grid-template-columns:1fr}}
 
+
+/* Accounting theme: stronger frame lines with a restrained soft halo */
+body.theme-business .container>.card{
+  position:relative;
+  border:1.6px solid #9aafc3!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.92),0 3px 12px rgba(36,75,112,.10),0 0 17px rgba(91,151,204,.12)!important;
+}
+body.theme-business .container>.card::before{
+  content:"";position:absolute;inset:-5px;border-radius:13px;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 0%,rgba(108,169,218,.13),transparent 72%);
+}
+body.theme-business .item-box{
+  border:1.5px solid #a6b8c9!important;
+  border-left:4px solid #6487a7!important;
+  box-shadow:0 2px 9px rgba(48,91,130,.09),0 0 12px rgba(115,170,213,.10)!important;
+}
+body.theme-business .form-group input,
+body.theme-business .form-group select,
+body.theme-business .form-group textarea{
+  border-color:#aabccc!important;
+  box-shadow:inset 0 1px 2px rgba(31,63,91,.035),0 0 7px rgba(105,158,201,.09);
+}
+body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
 </style>
 </head>
 <body>
@@ -868,17 +891,9 @@ body.theme-luxury .reset-confirm-cancel{border-radius:15px;border-color:#e5d8ca;
       <button type="button" class="appearance-close" onclick="closeAppearanceSettings()" aria-label="بستن">×</button>
     </div>
     <div class="appearance-options">
-      <button type="button" class="appearance-option" data-theme-choice="minimal" onclick="setAppearanceTheme('minimal')">
-        <span class="appearance-swatch minimal-swatch"><i></i><i></i><i></i></span>
-        <span class="appearance-option-copy"><strong>مدرن و مینیمال</strong><small>ساده، خلوت و الهام‌گرفته از اپلیکیشن‌های بانکی</small></span><span class="appearance-check">✓</span>
-      </button>
       <button type="button" class="appearance-option" data-theme-choice="business" onclick="setAppearanceTheme('business')">
         <span class="appearance-swatch business-swatch"><i></i><i></i><i></i></span>
         <span class="appearance-option-copy"><strong>حرفه‌ای حسابداری</strong><small>رسمی، منظم و مناسب محیط کاری</small></span><span class="appearance-check">✓</span>
-      </button>
-      <button type="button" class="appearance-option" data-theme-choice="luxury" onclick="setAppearanceTheme('luxury')">
-        <span class="appearance-swatch luxury-swatch"><i></i><i></i><i></i></span>
-        <span class="appearance-option-copy"><strong>مدرن و لوکس</strong><small>رنگ‌بندی شاخص با جزئیات ظریف و چشم‌نواز</small></span><span class="appearance-check">✓</span>
       </button>
     </div>
     <div class="font-setting">
@@ -2023,8 +2038,7 @@ body.theme-luxury .reset-confirm-cancel{border-radius:15px;border-color:#e5d8ca;
 
   const APPEARANCE_KEY = 'factorsaz_appearance_theme_v1';
   function applyAppearanceTheme(theme) {
-    const allowed = ['minimal','business','luxury'];
-    const selected = allowed.includes(theme) ? theme : 'business';
+    const selected = 'business';
     document.body.classList.remove('theme-minimal','theme-business','theme-luxury');
     document.body.classList.add('theme-' + selected);
     document.querySelectorAll('.appearance-option').forEach(el => {
