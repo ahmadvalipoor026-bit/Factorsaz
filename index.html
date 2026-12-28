@@ -852,28 +852,36 @@ body.theme-luxury .reset-confirm-cancel{border-radius:15px;border-color:#e5d8ca;
 @media(max-width:520px){body.theme-business .container{padding-left:10px;padding-right:10px}body.theme-business .container>.card{padding:15px 13px}body.theme-luxury .container>.card{padding:18px 14px}body.theme-minimal .container .item-box{grid-template-columns:1fr}}
 
 
-/* Accounting theme: stronger frame lines with a restrained soft halo */
+/* Accounting theme: clearly defined frames with a visible soft halo */
 body.theme-business .container>.card{
   position:relative;
-  border:1.6px solid #9aafc3!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.92),0 3px 12px rgba(36,75,112,.10),0 0 17px rgba(91,151,204,.12)!important;
+  border:2px solid #8da6bd!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.96),
+    0 0 0 4px rgba(105,153,194,.13),
+    0 5px 16px rgba(35,70,105,.10),
+    0 0 23px rgba(105,164,211,.19)!important;
 }
-body.theme-business .container>.card::before{
-  content:"";position:absolute;inset:-5px;border-radius:13px;pointer-events:none;z-index:-1;
-  background:radial-gradient(ellipse at 50% 0%,rgba(108,169,218,.13),transparent 72%);
+body.theme-business .container>.card::before{content:none!important}
+body.theme-business .container .item-box{
+  border:1.8px solid #9aafc3!important;
+  border-left:4px solid #587f9f!important;
+  border-radius:9px!important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.95),
+    0 0 0 3px rgba(112,160,198,.10),
+    0 3px 10px rgba(48,91,130,.10),
+    0 0 15px rgba(115,170,213,.16)!important;
 }
-body.theme-business .item-box{
-  border:1.5px solid #a6b8c9!important;
-  border-left:4px solid #6487a7!important;
-  box-shadow:0 2px 9px rgba(48,91,130,.09),0 0 12px rgba(115,170,213,.10)!important;
+body.theme-business .container .form-group input,
+body.theme-business .container .form-group select,
+body.theme-business .container .form-group textarea{
+  border:1.7px solid #9aafc3!important;
+  box-shadow:inset 0 1px 2px rgba(31,63,91,.035),0 0 9px rgba(105,158,201,.13)!important;
 }
-body.theme-business .form-group input,
-body.theme-business .form-group select,
-body.theme-business .form-group textarea{
-  border-color:#aabccc!important;
-  box-shadow:inset 0 1px 2px rgba(31,63,91,.035),0 0 7px rgba(105,158,201,.09);
-}
-body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
+body.theme-business .container .card-title{border-bottom:2px solid #8da9c0!important}
 
 /* Single-user live access gate */
 .app-access-gate{position:fixed;inset:0;z-index:30000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,29,47,.70);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1439,7 +1447,7 @@ body.theme-business .card-title{border-bottom-color:#9bb3c8!important}
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       const swCode = `
-        const CACHE_NAME = 'factor-saz-v5';
+        const CACHE_NAME = 'factor-saz-v6';
         self.addEventListener('install', event => {
           self.skipWaiting();
         });
