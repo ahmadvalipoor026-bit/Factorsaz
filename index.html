@@ -776,7 +776,9 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
     /* نوار پایین دو دکمه‌ای: تقسیم فضا و اندازه متن متناسب با عرض */
     .bottom-bar{
       display:grid!important;
+      direction:rtl;
       grid-template-columns:minmax(0,.82fr) minmax(0,1.55fr);
+      grid-template-areas:"reset preview";
       gap:10px!important;
       justify-content:stretch;
       align-items:stretch;
@@ -794,8 +796,8 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
       font-size:clamp(.72rem,2.7vw,.9rem)!important;
       min-height:50px;
     }
-    .bottom-bar .btn-reset{order:0}
-    .bottom-bar .btn-preview{order:1}
+    .bottom-bar .btn-reset{grid-area:reset;order:0}
+    .bottom-bar .btn-preview{grid-area:preview;order:1}
     @media(min-width:700px){
       .bottom-bar{grid-template-columns:minmax(150px,220px) minmax(260px,420px)}
     }
@@ -1541,7 +1543,7 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
   }
 
   function resetForm() {
-    if (!confirm('آیا مطمئن هستید که می‌خواهید فرم را برای فاکتور جدید پاک کنید؟')) return;
+    if (!confirm('آیا مطمئن هستید که فرم فعلی فاکتور پاک شود؟ اطلاعات واردشده در فرم حذف خواهند شد.')) return;
     document.getElementById('buyerName').value = '';
     document.getElementById('buyerPhone').value = '';
     document.getElementById('discountInput').value = '';
