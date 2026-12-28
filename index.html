@@ -807,6 +807,7 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
       <input id="fontScaleRange" type="range" min="85" max="120" step="5" value="100" oninput="setAppearanceFontSize(this.value)" />
       <div class="font-setting-labels"><span>کوچک</span><span>معمولی</span><span>بزرگ</span></div>
     </div>
+    <button type="button" class="btn-main" style="width:100%;margin-top:14px;background:#475569;" onclick="closeAppearanceSettings();showHistory()">📚 مشاهده تاریخچه فاکتورها</button>
     <p class="appearance-footnote">سبک انتخابی، چیدمان و ظاهر بخش‌های برنامه را تغییر می‌دهد. اندازه فونت هم جداگانه ذخیره می‌شود. قالب چاپی فاکتورها و اطلاعاتت ثابت می‌مانند.</p>
   </div>
 </div>
@@ -941,7 +942,6 @@ body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#
 
 <!-- نوار دکمه‌های پایین -->
 <div class="bottom-bar">
-  <button type="button" class="btn-main" style="background:#475569;max-width:150px;" onclick="showHistory()">📚 تاریخچه</button>
   <button type="button" class="btn-main btn-reset" onclick="resetForm()">پاک کردن</button>
   <button type="button" class="btn-main btn-preview" onclick="openPreview()">📄 مشاهده و ارسال فاکتور</button>
 </div>
