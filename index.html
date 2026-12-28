@@ -690,14 +690,84 @@
       body>header{padding:26px 24px 29px}
     }
 
+
+/* Appearance selector and three switchable app themes (invoice print templates are excluded) */
+body>header{padding-top:64px}
+.settings-open-btn{position:absolute;top:13px;right:14px;z-index:2;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.13);color:#fff;border-radius:11px;padding:8px 12px;font:inherit;font-size:.78rem;font-weight:750;backdrop-filter:blur(8px)}
+.appearance-modal{max-width:520px!important}
+.appearance-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.appearance-modal-head h3{margin:0 0 5px;color:#183b59;font-size:1.12rem}
+.appearance-modal-head p,.appearance-footnote{margin:0;color:#718096;font-size:.8rem;line-height:1.8}
+.appearance-close{width:34px;height:34px;border:0;border-radius:10px;background:#edf2f7;color:#334e68;font-size:23px}
+.appearance-options{display:grid;gap:10px}
+.appearance-option{display:grid;grid-template-columns:58px minmax(0,1fr) 22px;align-items:center;gap:12px;width:100%;padding:12px;border:1.5px solid #e0e8ef;border-radius:14px;background:#fff;text-align:right;color:#253b50}
+.appearance-option.active{border-color:#287c89;background:#f0f8f8;box-shadow:0 0 0 2px rgba(40,124,137,.09)}
+.appearance-option-copy{display:grid;gap:4px}
+.appearance-option-copy strong{font-size:.9rem}
+.appearance-option-copy small{font-size:.73rem;line-height:1.6;color:#718096}
+.appearance-check{display:grid;place-items:center;width:20px;height:20px;border:1px solid #cbd5e0;border-radius:50%;font-size:0;color:white}
+.appearance-option.active .appearance-check{background:#147d78;border-color:#147d78;font-size:13px}
+.appearance-swatch{height:42px;border-radius:9px;padding:6px;display:grid;gap:3px;align-content:center}
+.appearance-swatch i{height:6px;border-radius:3px;display:block}
+.minimal-swatch{background:#f0f4f8}.minimal-swatch i:nth-child(1){background:#243b53}.minimal-swatch i:nth-child(2){background:#fff}.minimal-swatch i:nth-child(3){background:#cbd5e0}
+.business-swatch{background:#e8eef3}.business-swatch i:nth-child(1){background:#173b63}.business-swatch i:nth-child(2){background:#fff}.business-swatch i:nth-child(3){background:#8aa5ba}
+.luxury-swatch{background:#f3eee6}.luxury-swatch i:nth-child(1){background:#3d3047}.luxury-swatch i:nth-child(2){background:#fff}.luxury-swatch i:nth-child(3){background:#b18a58}
+.appearance-footnote{margin-top:14px}
+body.theme-minimal{--primary:#243b53;--primary-light:#edf2f7;--accent:#2563a6;--bg:#f4f6f9;--text:#243447;--muted:#718096}
+body.theme-minimal>header{background:linear-gradient(120deg,#243b53,#486581)}
+body.theme-minimal .card{border-radius:14px;box-shadow:0 2px 9px rgba(36,59,83,.045);border-color:#e5eaf0}
+body.theme-minimal .card-title{color:#243b53}
+body.theme-minimal .card-title>span:first-child:before{background:#4a78a8}
+body.theme-minimal .bottom-bar .btn-preview{background:#315f91!important}
+body.theme-business{--primary:#173b63;--primary-light:#eaf2f8;--accent:#0f766e;--bg:#f3f6fa;--text:#172b3f}
+body.theme-business>header{background:linear-gradient(118deg,#142f4d,#1d5274 58%,#137c78 120%)}
+body.theme-business .card{border-radius:15px}
+body.theme-business .card-title>span:first-child:before{background:linear-gradient(180deg,#1d6685,#16a085)}
+body.theme-business .bottom-bar .btn-preview{background:linear-gradient(120deg,#17677c,#0f8278)!important}
+body.theme-luxury{--primary:#49364f;--primary-light:#f3edf4;--accent:#9a7045;--bg:#f6f2ed;--text:#30283a;--border:#e7ddd1}
+body.theme-luxury>header{background:linear-gradient(120deg,#302638 0%,#57445c 60%,#9a7045 125%)}
+body.theme-luxury .card{border:1px solid #e8ded2;border-radius:20px;box-shadow:0 9px 28px rgba(65,48,57,.075)}
+body.theme-luxury .card-title{color:#57445c;border-color:#eee4d9}
+body.theme-luxury .card-title>span:first-child:before{background:linear-gradient(180deg,#9a7045,#c6a477)}
+body.theme-luxury input[type="text"],body.theme-luxury input[type="tel"],body.theme-luxury input[type="number"],body.theme-luxury select,body.theme-luxury textarea{border-color:#e5d8ca;background:#fcfaf7}
+body.theme-luxury .bottom-bar .btn-preview{background:linear-gradient(120deg,#57445c,#9a7045)!important}
+body.theme-luxury .item-box{background:#fcf9f5;border-color:#e9ded1}
+body.theme-luxury .summary-row.final{background:linear-gradient(100deg,#f3eade,#f5edf3);color:#594454}
+@media(max-width:520px){body>header{padding-top:61px}.settings-open-btn{top:11px;right:11px}}
+
 </style>
 </head>
 <body>
 
 <header>
+  <button type="button" class="settings-open-btn" onclick="openAppearanceSettings()" aria-label="تنظیمات ظاهر">⚙️ تنظیمات ظاهر</button>
   <h1>فاکتور ساز سریع</h1>
   <p id="headerSubtitle">خدمات و فروش تأسیساتی برق آسا</p>
 </header>
+
+<div class="modal-overlay" id="appearanceModal" style="display:none;z-index:10001;" onclick="if(event.target===this)closeAppearanceSettings()">
+  <div class="modal-content appearance-modal" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle">
+    <div class="appearance-modal-head">
+      <div><h3 id="appearanceTitle">تنظیمات ظاهر برنامه</h3><p>سبک دلخواهت را انتخاب کن؛ انتخابت ذخیره می‌شود.</p></div>
+      <button type="button" class="appearance-close" onclick="closeAppearanceSettings()" aria-label="بستن">×</button>
+    </div>
+    <div class="appearance-options">
+      <button type="button" class="appearance-option" data-theme-choice="minimal" onclick="setAppearanceTheme('minimal')">
+        <span class="appearance-swatch minimal-swatch"><i></i><i></i><i></i></span>
+        <span class="appearance-option-copy"><strong>مدرن و مینیمال</strong><small>ساده، خلوت و الهام‌گرفته از اپلیکیشن‌های بانکی</small></span><span class="appearance-check">✓</span>
+      </button>
+      <button type="button" class="appearance-option" data-theme-choice="business" onclick="setAppearanceTheme('business')">
+        <span class="appearance-swatch business-swatch"><i></i><i></i><i></i></span>
+        <span class="appearance-option-copy"><strong>حرفه‌ای حسابداری</strong><small>رسمی، منظم و مناسب محیط کاری</small></span><span class="appearance-check">✓</span>
+      </button>
+      <button type="button" class="appearance-option" data-theme-choice="luxury" onclick="setAppearanceTheme('luxury')">
+        <span class="appearance-swatch luxury-swatch"><i></i><i></i><i></i></span>
+        <span class="appearance-option-copy"><strong>مدرن و لوکس</strong><small>رنگ‌بندی شاخص با جزئیات ظریف و چشم‌نواز</small></span><span class="appearance-check">✓</span>
+      </button>
+    </div>
+    <p class="appearance-footnote">این تنظیم فقط ظاهر برنامه را تغییر می‌دهد؛ قالب چاپی فاکتورها و اطلاعاتت ثابت می‌مانند.</p>
+  </div>
+</div>
 
 <div class="install-banner" id="installBanner">
   <span>📲 برای دسترسی همیشگی، برنامه را روی گوشی نصب کنید:</span>
@@ -1795,6 +1865,37 @@
     pdf.addImage(imgData, 'PNG', 0, 5, imgWidth, imgHeight);
     pdf.save(`Factor-${invNum}.pdf`);
   }
+
+
+  const APPEARANCE_KEY = 'factorsaz_appearance_theme_v1';
+  function applyAppearanceTheme(theme) {
+    const allowed = ['minimal','business','luxury'];
+    const selected = allowed.includes(theme) ? theme : 'business';
+    document.body.classList.remove('theme-minimal','theme-business','theme-luxury');
+    document.body.classList.add('theme-' + selected);
+    document.querySelectorAll('.appearance-option').forEach(el => {
+      const active = el.dataset.themeChoice === selected;
+      el.classList.toggle('active', active);
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  function setAppearanceTheme(theme) {
+    applyAppearanceTheme(theme);
+    try { localStorage.setItem(APPEARANCE_KEY, theme); } catch (e) {}
+  }
+  function openAppearanceSettings() {
+    const modal = document.getElementById('appearanceModal');
+    if (modal) modal.style.display = 'flex';
+  }
+  function closeAppearanceSettings() {
+    const modal = document.getElementById('appearanceModal');
+    if (modal) modal.style.display = 'none';
+  }
+  (function initAppearanceTheme() {
+    let saved = 'business';
+    try { saved = localStorage.getItem(APPEARANCE_KEY) || 'business'; } catch (e) {}
+    applyAppearanceTheme(saved);
+  })();
 
   window.onload = async function() {
     try {
