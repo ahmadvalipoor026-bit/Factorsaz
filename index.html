@@ -546,6 +546,150 @@
     #invoice-paper.seller-manual .tot-line span{flex:0 1 auto!important;text-align:right!important;direction:rtl}
     #invoice-paper.seller-manual .tot-line span:last-child{text-align:right!important;direction:rtl;unicode-bidi:plaintext}
     #invoice-paper.seller-manual #p-grandTotalWords{display:block;flex:0 1 65%!important;max-width:65%;text-align:right!important;direction:rtl;unicode-bidi:plaintext}
+
+    /* ===== App-wide visual refresh: form UI only; invoice artwork/layout stays untouched ===== */
+    :root{
+      --primary:#173b63;
+      --primary-light:#eaf2f8;
+      --accent:#0f766e;
+      --bg:#f3f6fa;
+      --card:#ffffff;
+      --text:#172b3f;
+      --muted:#64788b;
+      --border:#d9e3ec;
+      --surface:#f7fafc;
+      --shadow-soft:0 8px 26px rgba(22,48,75,.065);
+      --shadow-card:0 3px 14px rgba(22,48,75,.055);
+    }
+    html{background:var(--bg);scroll-behavior:smooth}
+    body{background:linear-gradient(180deg,#eaf1f7 0,#f4f7fa 250px,var(--bg) 100%);color:var(--text);padding-bottom:108px}
+    body>header{
+      position:relative;isolation:isolate;overflow:hidden;
+      background:linear-gradient(118deg,#142f4d 0%,#1d5274 58%,#137c78 120%);
+      padding:23px 18px 25px;text-align:right;
+      box-shadow:0 8px 24px rgba(20,47,77,.18);
+      border-radius:0 0 24px 24px
+    }
+    body>header:before{
+      content:"";position:absolute;z-index:-1;width:190px;height:190px;border:1px solid rgba(255,255,255,.12);
+      border-radius:50%;left:-55px;top:-105px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025)
+    }
+    body>header:after{
+      content:"";position:absolute;z-index:-1;width:90px;height:90px;border-radius:26px;
+      background:rgba(255,255,255,.055);left:25%;bottom:-56px;transform:rotate(32deg)
+    }
+    body>header h1{font-size:1.35rem;letter-spacing:-.3px;font-weight:850}
+    body>header p{font-size:.82rem;margin-top:7px;color:rgba(255,255,255,.82)}
+    .container{max-width:760px;padding:18px 14px 28px}
+    .help-install-box{
+      border:1px solid #c9dce9;background:linear-gradient(135deg,#f0f7fc,#e8f3f5);
+      color:#31566f;border-radius:15px;padding:13px 15px;margin:0 0 16px;
+      box-shadow:0 3px 12px rgba(31,77,105,.045);line-height:1.9
+    }
+    .install-banner{border:0;background:#fff7e6;color:#80520c;padding:11px 15px}
+    .install-banner button{border-radius:10px;background:#b7791f;box-shadow:0 3px 8px rgba(183,121,31,.18)}
+    .card{
+      position:relative;background:rgba(255,255,255,.98);border:1px solid #e1e9f0;
+      border-radius:19px;padding:19px;margin:0 0 16px;box-shadow:var(--shadow-card)
+    }
+    .card-title{
+      color:#1b496b;font-size:1rem;font-weight:850;margin:0 0 17px;
+      padding:0 0 12px;border-bottom:1px solid #e8eef3;gap:12px
+    }
+    .card-title>span{display:flex;align-items:center;gap:9px}
+    .card-title>span:first-child:before{
+      content:"";display:inline-block;width:5px;height:22px;border-radius:5px;background:linear-gradient(180deg,#1d6685,#16a085)
+    }
+    .form-group{margin-bottom:15px}
+    label{font-size:.86rem;color:#344e63;font-weight:750;margin-bottom:7px}
+    input[type="text"],input[type="tel"],input[type="number"],select,
+    textarea,input[type="file"]{
+      min-height:46px;padding:11px 13px;border:1.4px solid #d5e0e9;border-radius:12px;
+      background:#f9fbfd;color:#1c3448;font-size:.94rem;box-shadow:inset 0 1px 2px rgba(23,43,63,.025);
+      transition:border-color .18s,box-shadow .18s,background .18s
+    }
+    select{background-color:#f0f6fa;border-color:#c8dbe8;color:#214e6c}
+    input:focus,select:focus,textarea:focus{
+      outline:none;border-color:#3785a5!important;background:#fff!important;
+      box-shadow:0 0 0 3px rgba(55,133,165,.13)!important
+    }
+    input[readonly]{background:#edf2f6;color:#53697c;border-color:#dce5ec}
+    input[type="checkbox"]{accent-color:#147d78;width:18px;height:18px}
+    .row-2{gap:13px}
+    .item-box{
+      background:linear-gradient(145deg,#fbfdff,#f4f8fb);border:1px solid #dce6ee;
+      border-radius:15px;padding:14px;margin-bottom:13px;box-shadow:0 2px 8px rgba(22,48,75,.035)
+    }
+    .item-header{margin-bottom:11px}
+    .item-badge{background:#e2eef5;color:#1d5675;border:1px solid #c9dce8;padding:4px 11px;font-size:.78rem}
+    .btn-remove{background:#fff0ef;color:#b83d38;border:1px solid #f4d1ce;border-radius:9px;padding:7px 11px}
+    .item-total-line{border-top:1px dashed #d3e0e9;color:#13766e;font-size:.9rem}
+    .btn-add{
+      min-height:48px;border:1.5px dashed #79a9bf;background:#eef6fa;color:#245d79;
+      border-radius:13px;font-size:.92rem;transition:background .18s,transform .18s
+    }
+    .btn-add:active{transform:scale(.99);background:#e2f0f5}
+    .summary-row{padding:11px 2px;font-size:.93rem;color:#435b70}
+    .summary-row strong{color:#214e6c;font-size:1rem}
+    .summary-row.final{
+      border-top:1px solid #dbe6ed;margin-top:12px;padding:15px 13px;
+      border-radius:12px;background:linear-gradient(100deg,#eaf5f3,#edf5fa);
+      color:#125f5b;font-size:1.02rem
+    }
+    .summary-row.final span:last-child{font-size:1.15rem;font-weight:900;color:#0f6c65}
+    #discountInput{font-weight:750}
+    .bottom-bar{
+      padding:11px max(12px,env(safe-area-inset-left)) calc(11px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-top:1px solid rgba(211,224,234,.9);box-shadow:0 -7px 24px rgba(24,51,75,.09);
+      gap:9px;align-items:center
+    }
+    .btn-main{
+      min-height:49px;padding:11px 12px;border-radius:13px;font-size:.88rem;
+      box-shadow:0 3px 9px rgba(24,51,75,.12);transition:transform .16s,filter .16s
+    }
+    .btn-main:active{transform:translateY(1px);filter:brightness(.96)}
+    .bottom-bar .btn-main:first-child{background:#eaf1f6!important;color:#28536f;box-shadow:none;border:1px solid #d6e2eb}
+    .bottom-bar .btn-reset{background:#fff0ed!important;color:#a9433b;box-shadow:none;border:1px solid #f2d5d0}
+    .bottom-bar .btn-preview{background:linear-gradient(120deg,#17677c,#0f8278)!important;box-shadow:0 4px 12px rgba(15,118,110,.22)}
+    .modal-overlay{
+      padding:12px;align-items:center;background:rgba(12,27,42,.66);
+      backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)
+    }
+    .modal-content{
+      width:min(100%,850px);max-height:92vh;overflow:auto;background:#fff;
+      border:1px solid rgba(255,255,255,.65);border-radius:20px;
+      padding:16px;box-shadow:0 22px 65px rgba(5,20,35,.28)
+    }
+    #historyModal .modal-content h3{color:#1b496b;font-size:1.08rem;font-weight:850;padding-bottom:12px;border-bottom:1px solid #e6edf2}
+    #historySearch{border-radius:12px!important;background:#f8fafc!important;min-height:46px}
+    #historyList{display:grid;gap:10px}
+    .modal-actions{gap:9px}
+    .modal-actions button,.btn-share-img,.btn-dl-img,.btn-dl-pdf,.btn-close{
+      border-radius:12px!important;min-height:45px;font-weight:750;box-shadow:none
+    }
+    .loading-toast{border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 36px rgba(0,0,0,.24);border-radius:15px}
+    @media(max-width:520px){
+      body>header{padding:20px 17px 22px;border-radius:0 0 20px 20px}
+      body>header h1{font-size:1.2rem}
+      .container{padding:14px 11px 24px}
+      .card{padding:15px 13px;border-radius:16px;margin-bottom:13px}
+      .card-title{font-size:.94rem;margin-bottom:14px}
+      .row-2{gap:9px}
+      .row-2 input,.row-2 select{font-size:.87rem;padding:10px 9px}
+      .bottom-bar{gap:7px;padding-left:9px;padding-right:9px}
+      .bottom-bar .btn-main{min-width:0;padding:10px 7px;font-size:.79rem;white-space:nowrap}
+      .bottom-bar .btn-main:first-child{max-width:104px!important}
+      .bottom-bar .btn-reset{max-width:92px!important}
+      .bottom-bar .btn-preview{max-width:none!important}
+      .modal-content{padding:12px;border-radius:17px}
+    }
+    @media(min-width:700px){
+      .container{padding-top:24px}
+      .card{padding:22px 24px;margin-bottom:19px}
+      body>header{padding:26px 24px 29px}
+    }
+
 </style>
 </head>
 <body>
